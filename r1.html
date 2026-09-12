@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استمارة توثيق برنامج - مدارس واحة المعرفة الأهلية</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط القاهرة المعتمد للتقارير الرسمية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brandTeal: '#169994',
+                        brandNavy: '#1a415b',
+                        brandOrange: '#ef5a24',
+                        brandGold: '#c59b27'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #334155;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container that matches exact A4 dimensions (210mm x 297mm) */
+        .report-page {
+            width: 210mm;
+            max-width: 100%;
+            min-height: 297mm;
+            height: 297mm;
+            margin: 0 auto;
+            background-color: #ffffff;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8mm 10mm 7mm 10mm;
+            overflow: hidden;
+        }
+
+        /* Custom bordered fieldset styling to match original design */
+        .custom-field-box {
+            position: relative;
+            border: 2px solid #169994;
+            border-radius: 12px;
+            background-color: #ffffff;
+        }
+
+        .custom-field-label {
+            position: absolute;
+            top: -12px;
+            right: 18px;
+            background-color: #ffffff;
+            padding: 0 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #169994;
+            letter-spacing: 0.5px;
+            z-index: 10;
+        }
+
+        .custom-input {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            outline: none;
+            border: none;
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 14px;
+            text-align: center;
+            padding: 2px 10px;
+        }
+
+        .custom-input:focus {
+            background-color: rgba(22, 153, 148, 0.05);
+            border-radius: 8px;
+        }
+
+        /* Printing adjustments for precise A4 output */
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            html, body {
+                width: 210mm !important;
+                height: 297mm !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .report-page {
+                width: 210mm !important;
+                max-width: 210mm !important;
+                height: 297mm !important;
+                max-height: 297mm !important;
+                min-height: 297mm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 8mm 10mm 6mm 10mm !important;
+                border-radius: 0 !important;
+                page-break-inside: avoid !important;
+                page-break-after: avoid !important;
+                page-break-before: avoid !important;
+                overflow: hidden !important;
+            }
+            .custom-input:focus {
+                background-color: transparent !important;
+            }
+        }
+
+        /* تنسيقات وضع المعاينة المباشر على الشاشة */
+        body.in-preview-mode .no-print-in-preview {
+            display: none !important;
+        }
+        body.in-preview-mode .custom-field-box {
+            border-color: #169994 !important;
+        }
+        body.in-preview-mode input, 
+        body.in-preview-mode textarea {
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* إخفاء كلمة "اسم البرنامج :" في وضع المعاينة وعند الطباعة */
+        body.in-preview-mode .program-label-text {
+            display: none !important;
+        }
+        @media print {
+            .program-label-text {
+                display: none !important;
+            }
+        }
+
+        /* إخفاء شريط التمرير نهائياً في خانة الأهداف */
+        #program-goals {
+            overflow: hidden !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        #program-goals::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-4 sm:py-8 flex flex-col items-center">
+
+    <header class="no-print w-full max-w-[820px] mb-4 px-4 py-3 bg-white/95 backdrop-blur rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 border border-slate-200">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">📋</span>
+            <div>
+                <h1 class="text-sm sm:text-base font-black text-slate-800">استمارة توثيق برنامج - مدارس واحة المعرفة الأهلية</h1>
+                <p class="text-[11px] text-slate-500 font-semibold">املأ الحقول، عاين التقرير النهائي بوضوح، واطبع أو احفظ بصيغة PDF</p>
+            </div>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-2">
+            <!-- زر التبديل لوضع المعاينة الفورية النظيفة -->
+            <button type="button" id="preview-toggle-btn" onclick="togglePreviewMode()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow transition flex items-center gap-1.5 text-xs sm:text-sm">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                <span id="preview-btn-text">معاينة التقرير (إخفاء أزرار الرفع)</span>
+            </button>
+
+            <!-- زر الطباعة وتصدير PDF -->
+            <button type="button" onclick="handlePrint()" class="px-4 py-2 bg-[#169994] hover:bg-[#127e7a] text-white font-bold rounded-xl shadow transition flex items-center gap-1.5 text-xs sm:text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>طباعة / حفظ PDF</span>
+            </button>
+
+            <!-- زر تفريغ الحقول -->
+            <button type="button" onclick="resetForm()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-xs sm:text-sm">
+                تفريغ الحقول
+            </button>
+        </div>
+    </header>
+
+    <main id="printable-report" class="report-page p-5 pt-4">
+
+        <!-- الشريط العلوي الملون (الأساسي في الهوية) -->
+        <div class="absolute top-0 left-0 right-0 h-2.5 flex">
+            <div class="w-1/3 bg-[#32a852]"></div>
+            <div class="w-1/4 bg-[#fbbc04]"></div>
+            <div class="w-1/4 bg-[#00a3e0]"></div>
+            <div class="w-1/6 bg-[#169994]"></div>
+        </div>
+
+        <!-- الترويسة والشعارات -->
+        <div class="w-full pt-1 pb-1">
+            <!-- صف الشعارات والديباجة على مستوى أفقي واحد متطابق -->
+            <div class="flex items-center justify-between gap-1 sm:gap-2 px-1">
+
+                <!-- 1. أقصى اليمين: ختم الاعتماد المدرسي (في نفس المستوى الأفقي) -->
+                <div class="flex flex-col items-center relative group shrink-0">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center relative">
+                        <img id="logo-accreditation-img" src="" alt="شعار الاعتماد" class="hidden w-full h-full object-contain">
+                        <label for="logo-accreditation-input" id="logo-accreditation-placeholder" class="no-print-in-preview cursor-pointer flex flex-col items-center justify-center text-center text-slate-400 hover:text-[#169994] p-2 hover:bg-slate-50 rounded-xl transition">
+                            <svg class="w-6 h-6 mb-1 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            <span class="text-[10px] font-bold leading-tight">رفع ختم الاعتماد</span>
+                        </label>
+                    </div>
+                    <label for="logo-accreditation-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9.5px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
+                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>اختيار الشعار</span>
+                    </label>
+                    <input type="file" id="logo-accreditation-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-accreditation-img', 'logo-accreditation-placeholder')">
+                </div>
+
+                <!-- 2. الوسط: كتلة موحدة ومتقاربة تضم (شعار الوزارة + الفاصل + نصوص الديباجة بمحاذاة لطيفة + اسم المدرسة كامل) -->
+                <div class="flex-1 max-w-[380px] sm:max-w-[420px] flex flex-col items-center justify-center px-1">
+                    
+                    <!-- صف شعار الوزارة والفاصل والديباجة مقتربين ومحاذيين بشكل منسق -->
+                    <div class="flex items-center justify-center w-full gap-1.5 sm:gap-2">
+                        
+                        <!-- شعار وزارة التعليم مقرب من الفاصل والنصوص -->
+                        <div class="flex flex-col items-center relative group shrink-0">
+                            <div class="w-20 h-16 sm:w-24 sm:h-20 flex items-center justify-center relative">
+                                <img id="logo-ministry-img" src="" alt="شعار الوزارة" class="hidden w-full h-full object-contain">
+                                <label for="logo-ministry-input" id="logo-ministry-placeholder" class="no-print-in-preview cursor-pointer flex flex-col items-center justify-center text-center text-slate-400 hover:text-[#169994] p-1 hover:bg-slate-50 rounded-xl transition">
+                                    <svg class="w-5 h-5 mb-0.5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                    <span class="text-[9.5px] font-bold leading-tight">رفع شعار الوزارة</span>
+                                </label>
+                            </div>
+                            <label for="logo-ministry-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
+                                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span>اختيار الشعار</span>
+                            </label>
+                            <input type="file" id="logo-ministry-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-ministry-img', 'logo-ministry-placeholder')">
+                        </div>
+
+                        <!-- خط فاصل عمودي ناعم بطول متناسق ومحدد الارتفاع -->
+                        <div class="h-16 sm:h-20 w-[1.5px] bg-[#c59b27] opacity-90 shrink-0 mx-0.5"></div>
+
+                        <!-- ديباجة الترويسة الرسمية متطابقة في الارتفاع تماماً مع الخط الفاصل -->
+                        <div class="h-16 sm:h-20 flex flex-col justify-between text-center shrink-0 min-w-[155px] sm:min-w-[170px] py-0.5">
+                            <input type="text" value="المملكة العربية السعودية" class="w-full text-center font-bold text-slate-800 text-[11px] sm:text-[12px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
+                            <input type="text" value="وزارة التـعـلـيـم" class="w-full text-center font-black text-slate-900 text-[13px] sm:text-[14px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
+                            <input type="text" value="الإدارة العامة للتعليم" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
+                            <input type="text" value="بمنطقة الحدود الشمالية" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
+                        </div>
+
+                    </div>
+
+                    <!-- اسم المدرسة: مكتمل بالكامل ومحاذٍ للكتلة المركزية -->
+                    <div class="w-full mt-1 pt-0.5 border-t border-slate-100/80">
+                        <input 
+                            type="text" 
+                            value="مدارس واحة المعرفة الأهلية (ابتدائي - متوسط)" 
+                            class="w-full text-center font-black text-slate-900 text-[13.5px] sm:text-[15px] outline-none border-b border-transparent focus:border-[#169994] py-0.5 px-1 tracking-tight whitespace-nowrap"
+                        >
+                    </div>
+
+                </div>
+
+                <!-- 3. أقصى اليسار: لوجو شركة واحة المعرفة (في نفس المستوى الأفقي) -->
+                <div class="flex flex-col items-center relative group shrink-0">
+                    <div class="w-28 h-20 sm:w-36 sm:h-24 flex items-center justify-center relative">
+                        <img id="logo-company-img" src="" alt="شعار الشركة" class="hidden w-full h-full object-contain">
+                        <label for="logo-company-input" id="logo-company-placeholder" class="no-print-in-preview cursor-pointer flex flex-col items-center justify-center text-center text-slate-400 hover:text-[#169994] p-2 hover:bg-slate-50 rounded-xl transition">
+                            <svg class="w-6 h-6 mb-1 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            <span class="text-[10px] font-bold leading-tight">رفع لوجو الشركة</span>
+                        </label>
+                    </div>
+                    <label for="logo-company-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9.5px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
+                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>اختيار الشعار</span>
+                    </label>
+                    <input type="file" id="logo-company-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-company-img', 'logo-company-placeholder')">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 1. شريط اسم البرنامج (مرفوع للأعلى مباشرة أسفل اسم المدرسة) -->
+        <div class="w-full mt-1 mb-2">
+            <div class="w-full bg-[#1a415b] text-white rounded-xl py-2 px-4 shadow-sm flex items-center justify-center">
+                <div class="w-full max-w-xl flex items-center justify-center gap-3">
+                    <span class="program-label-text text-base font-black tracking-wide whitespace-nowrap">اسم البرنامج :</span>
+                    <input 
+                        type="text" 
+                        value="اليوم الوطني السعودي 94 (نحلم ونحقق)" 
+                        placeholder="اكتب اسم البرنامج هنا..."
+                        class="flex-1 bg-transparent text-white font-black text-center text-base outline-none border-b border-teal-300/40 focus:border-teal-300 pb-0.5"
+                    >
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. شبكة الخانات (المنفذ، مكان التنفيذ، المستهدفون، الأهداف، عدد المستفيدين، تاريخ التنفيذ) - مرفوعة للأعلى ومتناسقة -->
+        <div class="grid grid-cols-2 gap-3 mt-1 mb-3 items-stretch">
+
+            <!-- العمود الأيمن: المنفذ، المستهدفون، عدد المستفيدين، تاريخ التنفيذ (النصوص في الوسط) -->
+            <div class="flex flex-col gap-2.5 justify-between">
+                
+                <!-- المنفذ -->
+                <div class="custom-field-box h-10 flex items-center">
+                    <span class="custom-field-label">المـنـفـذ:</span>
+                    <input type="text" value="رائد النشاط الطلابي" placeholder="اسم المنفذ..." class="custom-input">
+                </div>
+
+                <!-- المستهدفون -->
+                <div class="custom-field-box h-10 flex items-center">
+                    <span class="custom-field-label">المستهدفـون:</span>
+                    <input type="text" value="جميع طلاب المرحلة الابتدائية والمتوسطة" placeholder="الفئة المستهدفة..." class="custom-input">
+                </div>
+
+                <!-- عدد المستفيدين -->
+                <div class="custom-field-box h-10 flex items-center">
+                    <span class="custom-field-label">عـدد المستفيديـن:</span>
+                    <input type="text" value="450 طالب" placeholder="العدد..." class="custom-input">
+                </div>
+
+                <!-- تاريخ التنفيذ -->
+                <div class="custom-field-box h-10 flex items-center">
+                    <span class="custom-field-label">تاريخ التنفيـذ:</span>
+                    <input type="text" value="الخميس 19 / 03 / 1446 هـ" placeholder="التاريخ..." class="custom-input">
+                </div>
+
+            </div>
+
+            <!-- العمود الأيسر: مكان التنفيذ والأهداف (الأهداف تحتوي الكلام بمرونة ومحاذاة لليمين) -->
+            <div class="flex flex-col gap-2.5 justify-between">
+
+                <!-- مكان التنفيذ (في الوسط) -->
+                <div class="custom-field-box h-10 flex items-center">
+                    <span class="custom-field-label">مـكـان التنفيـذ:</span>
+                    <input type="text" value="مسرح ومدارس واحة المعرفة الأهلية" placeholder="المكان..." class="custom-input">
+                </div>
+
+                <!-- الأهداف (مرنة وبدون أرقام ثابتة وبدون شريط تمرير) -->
+                <div class="custom-field-box flex-1 min-h-[135px] p-2.5 pt-4 flex flex-col">
+                    <span class="custom-field-label">الأهـــــداف:</span>
+                    <textarea 
+                        id="program-goals"
+                        placeholder="اكتب أهداف البرنامج هنا بحرية (كنقاط أو أسطر)..."
+                        class="w-full flex-1 text-right font-bold text-slate-800 text-[12px] sm:text-[13px] leading-relaxed outline-none bg-transparent focus:bg-teal-50/40 rounded-lg p-1 resize-none overflow-hidden"
+                        style="scrollbar-width: none; -ms-overflow-style: none;"
+                    >- تعزيز قيم الانتماء الوطني والولاء للقيادة الرشيدة في نفوس الطلاب.
+- إبراز الدور التاريخي لتوحيد المملكة وتطوير مهارات الطلاب والمعارف الوطنية.
+- تنمية المواهب الإبداعية والثقافية والمشاركة الطلابية الفاعلة في البرامج.</textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 3. خانة الشواهد: نازلة تحت الخانات اللي فوقها مباشرة بمسافة متناسقة ومكالمة لتصميم الصفحة -->
+        <div class="relative border-2 border-[#169994] rounded-2xl p-3 pt-5 mt-4 mb-2 flex-1 flex flex-col justify-center">
+            <!-- شريط عنوان الشواهد: موقع مضبوط مباشرة تحت الخانات دون تداخل -->
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-white px-5 z-10 shadow-none">
+                <span class="text-sm sm:text-base font-black text-[#169994] tracking-widest whitespace-nowrap">الشـواهــد</span>
+            </div>
+
+            <!-- شبكة الشواهد الأربعة بحجم أكبر ومرن -->
+            <div class="grid grid-cols-2 gap-3 h-full">
+                
+                <!-- شاهد 1 -->
+                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                    <input type="file" id="evidence-1" accept="image/*" class="hidden" onchange="previewEvidence(event, 1)">
+                    <label for="evidence-1" id="label-1" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
+                        <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
+                            <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        </div>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (1)</span>
+                    </label>
+                    <div id="box-1" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
+                        <img id="img-1" src="" alt="شاهد 1" class="w-full h-full object-contain">
+                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                            <label for="evidence-1" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
+                            <button type="button" onclick="clearEvidence(1)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شاهد 2 -->
+                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                    <input type="file" id="evidence-2" accept="image/*" class="hidden" onchange="previewEvidence(event, 2)">
+                    <label for="evidence-2" id="label-2" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
+                        <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
+                            <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        </div>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (2)</span>
+                    </label>
+                    <div id="box-2" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
+                        <img id="img-2" src="" alt="شاهد 2" class="w-full h-full object-contain">
+                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                            <label for="evidence-2" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
+                            <button type="button" onclick="clearEvidence(2)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شاهد 3 -->
+                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                    <input type="file" id="evidence-3" accept="image/*" class="hidden" onchange="previewEvidence(event, 3)">
+                    <label for="evidence-3" id="label-3" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
+                        <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
+                            <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        </div>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (3)</span>
+                    </label>
+                    <div id="box-3" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
+                        <img id="img-3" src="" alt="شاهد 3" class="w-full h-full object-contain">
+                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                            <label for="evidence-3" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
+                            <button type="button" onclick="clearEvidence(3)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شاهد 4 -->
+                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                    <input type="file" id="evidence-4" accept="image/*" class="hidden" onchange="previewEvidence(event, 4)">
+                    <label for="evidence-4" id="label-4" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
+                        <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
+                            <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        </div>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (4)</span>
+                    </label>
+                    <div id="box-4" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
+                        <img id="img-4" src="" alt="شاهد 4" class="w-full h-full object-contain">
+                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                            <label for="evidence-4" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
+                            <button type="button" onclick="clearEvidence(4)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 4. مدير المدرسة والتوقيع: محاذاة لليسار ومطابق تماماً للصورة المعطاة -->
+        <div class="w-full flex justify-end my-1 px-4">
+            <div class="relative w-64 flex flex-col items-center text-center">
+                
+                <!-- كلمة (مدير المدرسة) باللون الأسود الواضح كما في الصورة -->
+                <div class="font-bold text-slate-900 text-[16px] sm:text-[17px] tracking-tight leading-none select-none">
+                    مدير المدرسة
+                </div>
+
+                <!-- مساحة التوقيع المتداخلة بدقة بين كلمة مدير المدرسة واسم المدير -->
+                <div class="relative w-full h-11 -my-2 flex items-center justify-center group z-10">
+                    <input type="file" id="sig-input" accept="image/*" class="hidden" onchange="previewSignature(event)">
+                    
+                    <!-- زر الرفع المبدئي الخفيف -->
+                    <label for="sig-input" id="sig-label" class="no-print-in-preview cursor-pointer px-2.5 py-0.5 rounded-full text-[#169994] hover:bg-teal-50 border border-dashed border-[#169994]/50 transition flex items-center gap-1 bg-white/90 shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        <span class="text-[11px] font-bold">رفع التوقيع</span>
+                    </label>
+
+                    <!-- معاينة التوقيع المرفوع (تداخل طبيعي مع نصوص الاسم والصفة ودمج حبر بدون خلفية بيضاء) -->
+                    <div id="sig-box" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <img id="sig-img" src="" alt="توقيع مدير المدرسة" class="max-h-16 w-auto object-contain mix-blend-multiply scale-110">
+                        <button type="button" onclick="clearSignature()" class="no-print no-print-in-preview pointer-events-auto absolute -top-1 left-3 bg-rose-600 hover:bg-rose-700 text-white rounded-full p-1 shadow transition">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- اسم المدير بخط أسود عريض متناسق كما بالصورة -->
+                <div class="w-full relative z-0">
+                    <input 
+                        type="text" 
+                        id="principal-name" 
+                        value="طلال بن سعد ضويحي العنزي" 
+                        placeholder="اسم مدير المدرسة..."
+                        class="w-full text-center font-bold text-slate-900 text-[16px] sm:text-[17px] outline-none border-b border-transparent focus:border-[#169994] py-0 bg-transparent tracking-tight"
+                    >
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 5. التذييل: الرؤية والرسالة ورمز الـ QR -->
+        <footer class="w-full mt-1 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-3">
+            
+            <!-- أشرطة الرؤية والرسالة بالحفظ التام للنصوص والألوان -->
+            <div class="flex-1 flex flex-col gap-1">
+                
+                <!-- شريط الرؤية البرتقالي -->
+                <div class="bg-[#ef5a24] text-white py-0.5 px-4 rounded-full text-center shadow-sm">
+                    <p class="text-[10px] sm:text-[11px] font-bold">
+                        <span class="font-black">الرؤية:</span> (تميز - ريادة - إبداع) لمواكبة تحديات القرن الحادي والعشرين
+                    </p>
+                </div>
+
+                <!-- شريط الرسالة البترولي -->
+                <div class="bg-[#169994] text-white py-0.5 px-4 rounded-full text-center shadow-sm">
+                    <p class="text-[10px] sm:text-[11px] font-bold">
+                        <span class="font-black">الرسالة:</span> بتعليم تنافسي تقني نكسب طلابنا مهارات تؤهلهم لبناء وطن طموح قوي منتج
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- رمز الـ QR مع زر التغيير والرفع -->
+            <div class="flex flex-col items-center group relative">
+                <div class="w-14 h-14 border-2 border-[#169994] rounded-xl p-1 bg-white flex items-center justify-center overflow-hidden shadow-sm">
+                    <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://wahatalmarefa.edu.sa" alt="QR Code" class="w-full h-full object-contain">
+                </div>
+                <label for="qr-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    <span>تغيير QR</span>
+                </label>
+                <input type="file" id="qr-input" accept="image/*" class="hidden" onchange="previewImage(event, 'qr-img')">
+            </div>
+
+        </footer>
+
+    </main>
+
+    <script>
+        /**
+         * تفعيل وضع المعاينة المباشرة (إخفاء أزرار الرفع والحواف لفحص التقرير كما يظهر للطباعة)
+         */
+        let isPreviewMode = false;
+        function togglePreviewMode() {
+            isPreviewMode = !isPreviewMode;
+            const body = document.body;
+            const btnText = document.getElementById('preview-btn-text');
+
+            if (isPreviewMode) {
+                body.classList.add('in-preview-mode');
+                btnText.textContent = 'العودة لوضع التعديل';
+            } else {
+                body.classList.remove('in-preview-mode');
+                btnText.textContent = 'معاينة التقرير (إخفاء أزرار الرفع)';
+            }
+        }
+
+        /**
+         * تفعيل نافذة الطباعة والحفظ بتوافق كامل حتى داخل الـ iframe
+         */
+        function handlePrint() {
+            try {
+                window.focus();
+                window.print();
+            } catch (err) {
+                const printContent = document.getElementById('printable-report').outerHTML;
+                const printWin = window.open('', '_blank');
+                if (printWin) {
+                    printWin.document.write(`
+                        <html lang="ar" dir="rtl">
+                        <head>
+                            <title>استمارة توثيق برنامج - مدارس واحة المعرفة</title>
+                            <script src="https://cdn.tailwindcss.com"><\/script>
+                            <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+                            <style>
+                                * { font-family: 'Cairo', sans-serif; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                                @page { size: A4 portrait; margin: 0; }
+                                html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; background: #fff; overflow: hidden; }
+                                .report-page { width: 210mm !important; height: 297mm !important; max-height: 297mm !important; padding: 8mm 10mm 6mm 10mm !important; margin: 0 auto !important; box-shadow: none !important; page-break-after: avoid !important; }
+                                .no-print, .no-print-in-preview, .program-label-text { display: none !important; }
+                                input { border: none !important; background: transparent !important; }
+                            </style>
+                        </head>
+                        <body class="p-0 m-0 flex justify-center">
+                            ${printContent}
+                            <script>
+                                window.onload = function() {
+                                    setTimeout(() => { window.print(); window.close(); }, 500);
+                                };
+                            <\/script>
+                        </body>
+                        </html>
+                    `);
+                    printWin.document.close();
+                }
+            }
+        }
+
+        /**
+         * رفع واستعراض اللوجوهات المخصصة بدون صور افتراضية مسبقة
+         */
+        function previewLogo(event, imgId, placeholderId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(imgId);
+                const placeholder = document.getElementById(placeholderId);
+                if (img) {
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                }
+                if (placeholder) {
+                    placeholder.classList.add('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * رفع واستعراض الصور العامة (لوجوهات وروابط QR)
+         */
+        function previewImage(event, imgElementId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const targetImg = document.getElementById(imgElementId);
+                targetImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * رفع واستعراض الشواهد الأربعة
+         */
+        function previewEvidence(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(`img-${index}`);
+                const box = document.getElementById(`box-${index}`);
+                const label = document.getElementById(`label-${index}`);
+
+                img.src = e.target.result;
+                box.classList.remove('hidden');
+                label.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * حذف صورة شاهد معين
+         */
+        function clearEvidence(index) {
+            const input = document.getElementById(`evidence-${index}`);
+            const img = document.getElementById(`img-${index}`);
+            const box = document.getElementById(`box-${index}`);
+            const label = document.getElementById(`label-${index}`);
+
+            input.value = '';
+            img.src = '';
+            box.classList.add('hidden');
+            label.classList.remove('hidden');
+        }
+
+        /**
+         * رفع ومعاينة توقيع مدير المدرسة
+         */
+        function previewSignature(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('sig-img');
+                const box = document.getElementById('sig-box');
+                const label = document.getElementById('sig-label');
+
+                img.src = e.target.result;
+                box.classList.remove('hidden');
+                label.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * حذف توقيع مدير المدرسة
+         */
+        function clearSignature() {
+            const input = document.getElementById('sig-input');
+            const img = document.getElementById('sig-img');
+            const box = document.getElementById('sig-box');
+            const label = document.getElementById('sig-label');
+
+            input.value = '';
+            img.src = '';
+            box.classList.add('hidden');
+            label.classList.remove('hidden');
+        }
+
+        /**
+         * تفريغ جميع الحقول النصية والشواهد
+         */
+        function resetForm() {
+            document.querySelectorAll('#printable-report input[type="text"], #printable-report textarea').forEach(input => {
+                input.value = '';
+            });
+            for (let i = 1; i <= 4; i++) {
+                clearEvidence(i);
+            }
+            clearSignature();
+            
+            // إعادة ضبط اللوجوهات لمربعات الرفع الفارغة
+            ['accreditation', 'ministry', 'company'].forEach(key => {
+                const img = document.getElementById(`logo-${key}-img`);
+                const placeholder = document.getElementById(`logo-${key}-placeholder`);
+                const input = document.getElementById(`logo-${key}-input`);
+                if (img) { img.src = ''; img.classList.add('hidden'); }
+                if (placeholder) { placeholder.classList.remove('hidden'); }
+                if (input) { input.value = ''; }
+            });
+        }
+    </script>
+</body>
+</html>
