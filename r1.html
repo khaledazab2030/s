@@ -65,11 +65,12 @@
             border: 2px solid #169994;
             border-radius: 12px;
             background-color: #ffffff;
+            margin-top: 10px; /* مساحة علوية كافية لضمان عدم تداخل العنوان مع المحتوى */
         }
 
         .custom-field-label {
             position: absolute;
-            top: -12px;
+            top: -14px;
             right: 18px;
             background-color: #ffffff;
             padding: 0 8px;
@@ -77,7 +78,8 @@
             font-weight: 800;
             color: #169994;
             letter-spacing: 0.5px;
-            z-index: 10;
+            z-index: 30;
+            line-height: 1;
         }
 
         .custom-input {
@@ -96,6 +98,15 @@
         .custom-input:focus {
             background-color: rgba(22, 153, 148, 0.05);
             border-radius: 8px;
+        }
+
+        /* إخفاء أشرطة التمرير في خانة الأهداف نهائياً مع السماح بالاحتواء */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
         /* Printing adjustments for precise A4 output */
@@ -134,6 +145,22 @@
             .custom-input:focus {
                 background-color: transparent !important;
             }
+            /* ضمان ظهور جميع خانات ونصوص الترويسة والإدخال بوضوح تام دون أي اقتصاص أو اختفاء عند الطباعة */
+            input, textarea {
+                color: #0f172a !important;
+                -webkit-text-fill-color: #0f172a !important;
+                opacity: 1 !important;
+                overflow: visible !important;
+                border: none !important;
+                background: transparent !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            /* استثناء اسم البرنامج ليبقى باللون الأبيض الناصع فوق الشريط الكحلي */
+            #program-name-input {
+                color: #ffffff !important;
+                -webkit-text-fill-color: #ffffff !important;
+            }
         }
 
         /* تنسيقات وضع المعاينة المباشر على الشاشة */
@@ -157,18 +184,6 @@
             .program-label-text {
                 display: none !important;
             }
-        }
-
-        /* إخفاء شريط التمرير نهائياً في خانة الأهداف */
-        #program-goals {
-            overflow: hidden !important;
-            scrollbar-width: none !important;
-            -ms-overflow-style: none !important;
-        }
-        #program-goals::-webkit-scrollbar {
-            display: none !important;
-            width: 0 !important;
-            height: 0 !important;
         }
     </style>
 </head>
@@ -218,7 +233,7 @@
             <!-- صف الشعارات والديباجة على مستوى أفقي واحد متطابق -->
             <div class="flex items-center justify-between gap-1 sm:gap-2 px-1">
 
-                <!-- 1. أقصى اليمين: ختم الاعتماد المدرسي (في نفس المستوى الأفقي) -->
+                <!-- 1. أقصى اليمين: ختم الاعتماد المدرسي -->
                 <div class="flex flex-col items-center relative group shrink-0">
                     <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center relative">
                         <img id="logo-accreditation-img" src="" alt="شعار الاعتماد" class="hidden w-full h-full object-contain">
@@ -234,13 +249,12 @@
                     <input type="file" id="logo-accreditation-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-accreditation-img', 'logo-accreditation-placeholder')">
                 </div>
 
-                <!-- 2. الوسط: كتلة موحدة ومتقاربة تضم (شعار الوزارة + الفاصل + نصوص الديباجة بمحاذاة لطيفة + اسم المدرسة كامل) -->
-                <div class="flex-1 max-w-[380px] sm:max-w-[420px] flex flex-col items-center justify-center px-1">
+                <!-- 2. الوسط: كتلة موحدة تضم (شعار الوزارة + الفاصل + نصوص الديباجة بمحاذاة وارتفاع متطابق + اسم المدرسة كامل) -->
+                <div class="flex-1 max-w-[430px] flex flex-col items-center justify-center px-1">
                     
-                    <!-- صف شعار الوزارة والفاصل والديباجة مقتربين ومحاذيين بشكل منسق -->
                     <div class="flex items-center justify-center w-full gap-1.5 sm:gap-2">
                         
-                        <!-- شعار وزارة التعليم مقرب من الفاصل والنصوص -->
+                        <!-- شعار وزارة التعليم -->
                         <div class="flex flex-col items-center relative group shrink-0">
                             <div class="w-20 h-16 sm:w-24 sm:h-20 flex items-center justify-center relative">
                                 <img id="logo-ministry-img" src="" alt="شعار الوزارة" class="hidden w-full h-full object-contain">
@@ -256,20 +270,20 @@
                             <input type="file" id="logo-ministry-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-ministry-img', 'logo-ministry-placeholder')">
                         </div>
 
-                        <!-- خط فاصل عمودي ناعم بطول متناسق ومحدد الارتفاع -->
-                        <div class="h-16 sm:h-20 w-[1.5px] bg-[#c59b27] opacity-90 shrink-0 mx-0.5"></div>
+                        <!-- خط فاصل عمودي يتطابق مع ارتفاع السطور -->
+                        <div class="h-20 sm:h-22 w-[1.5px] bg-[#c59b27] opacity-90 shrink-0 mx-1"></div>
 
-                        <!-- ديباجة الترويسة الرسمية متطابقة في الارتفاع تماماً مع الخط الفاصل -->
-                        <div class="h-16 sm:h-20 flex flex-col justify-between text-center shrink-0 min-w-[155px] sm:min-w-[170px] py-0.5">
-                            <input type="text" value="المملكة العربية السعودية" class="w-full text-center font-bold text-slate-800 text-[11px] sm:text-[12px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
-                            <input type="text" value="وزارة التـعـلـيـم" class="w-full text-center font-black text-slate-900 text-[13px] sm:text-[14px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
-                            <input type="text" value="الإدارة العامة للتعليم" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
-                            <input type="text" value="بمنطقة الحدود الشمالية" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0 tracking-normal">
+                        <!-- ديباجة الترويسة بمحاذاة رأسية متطابقة ومساحة كافية تمنع أي قص عند الطباعة -->
+                        <div class="h-20 sm:h-22 flex flex-col justify-between text-center shrink-0 min-w-[170px] sm:min-w-[185px] py-0.5 overflow-visible">
+                            <input type="text" value="المملكة العربية السعودية" class="w-full text-center font-bold text-slate-800 text-[11px] sm:text-[12px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
+                            <input type="text" value="وزارة التـعـلـيـم" class="w-full text-center font-black text-slate-900 text-[12.5px] sm:text-[14px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
+                            <input type="text" value="الإدارة العامة للتعليم" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
+                            <input type="text" value="بمنطقة الحدود الشمالية" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
                         </div>
 
                     </div>
 
-                    <!-- اسم المدرسة: مكتمل بالكامل ومحاذٍ للكتلة المركزية -->
+                    <!-- اسم المدرسة: مكتمل بالكامل -->
                     <div class="w-full mt-1 pt-0.5 border-t border-slate-100/80">
                         <input 
                             type="text" 
@@ -280,7 +294,7 @@
 
                 </div>
 
-                <!-- 3. أقصى اليسار: لوجو شركة واحة المعرفة (في نفس المستوى الأفقي) -->
+                <!-- 3. أقصى اليسار: لوجو شركة واحة المعرفة -->
                 <div class="flex flex-col items-center relative group shrink-0">
                     <div class="w-28 h-20 sm:w-36 sm:h-24 flex items-center justify-center relative">
                         <img id="logo-company-img" src="" alt="شعار الشركة" class="hidden w-full h-full object-contain">
@@ -300,13 +314,14 @@
 
         </div>
 
-        <!-- 1. شريط اسم البرنامج (مرفوع للأعلى مباشرة أسفل اسم المدرسة) -->
+        <!-- 1. شريط اسم البرنامج -->
         <div class="w-full mt-1 mb-2">
             <div class="w-full bg-[#1a415b] text-white rounded-xl py-2 px-4 shadow-sm flex items-center justify-center">
                 <div class="w-full max-w-xl flex items-center justify-center gap-3">
                     <span class="program-label-text text-base font-black tracking-wide whitespace-nowrap">اسم البرنامج :</span>
                     <input 
                         type="text" 
+                        id="program-name-input"
                         value="اليوم الوطني السعودي 94 (نحلم ونحقق)" 
                         placeholder="اكتب اسم البرنامج هنا..."
                         class="flex-1 bg-transparent text-white font-black text-center text-base outline-none border-b border-teal-300/40 focus:border-teal-300 pb-0.5"
@@ -315,10 +330,10 @@
             </div>
         </div>
 
-        <!-- 2. شبكة الخانات (المنفذ، مكان التنفيذ، المستهدفون، الأهداف، عدد المستفيدين، تاريخ التنفيذ) - مرفوعة للأعلى ومتناسقة -->
-        <div class="grid grid-cols-2 gap-3 mt-1 mb-3 items-stretch">
+        <!-- 2. شبكة الخانات (المنفذ، مكان التنفيذ، المستهدفون، الأهداف، عدد المستفيدين، تاريخ التنفيذ) -->
+        <div class="grid grid-cols-2 gap-3 mt-2 mb-3 items-stretch">
 
-            <!-- العمود الأيمن: المنفذ، المستهدفون، عدد المستفيدين، تاريخ التنفيذ (النصوص في الوسط) -->
+            <!-- العمود الأيمن: المنفذ، المستهدفون، عدد المستفيدين، تاريخ التنفيذ -->
             <div class="flex flex-col gap-2.5 justify-between">
                 
                 <!-- المنفذ -->
@@ -347,44 +362,51 @@
 
             </div>
 
-            <!-- العمود الأيسر: مكان التنفيذ والأهداف (الأهداف تحتوي الكلام بمرونة ومحاذاة لليمين) -->
+            <!-- العمود الأيسر: مكان التنفيذ والأهداف -->
             <div class="flex flex-col gap-2.5 justify-between">
 
-                <!-- مكان التنفيذ (في الوسط) -->
+                <!-- مكان التنفيذ -->
                 <div class="custom-field-box h-10 flex items-center">
                     <span class="custom-field-label">مـكـان التنفيـذ:</span>
                     <input type="text" value="مسرح ومدارس واحة المعرفة الأهلية" placeholder="المكان..." class="custom-input">
                 </div>
 
-                <!-- الأهداف (مرنة وبدون أرقام ثابتة وبدون شريط تمرير) -->
-                <div class="custom-field-box flex-1 min-h-[135px] p-2.5 pt-4 flex flex-col">
-                    <span class="custom-field-label">الأهـــــداف:</span>
-                    <textarea 
-                        id="program-goals"
-                        placeholder="اكتب أهداف البرنامج هنا بحرية (كنقاط أو أسطر)..."
-                        class="w-full flex-1 text-right font-bold text-slate-800 text-[12px] sm:text-[13px] leading-relaxed outline-none bg-transparent focus:bg-teal-50/40 rounded-lg p-1 resize-none overflow-hidden"
-                        style="scrollbar-width: none; -ms-overflow-style: none;"
-                    >- تعزيز قيم الانتماء الوطني والولاء للقيادة الرشيدة في نفوس الطلاب.
-- إبراز الدور التاريخي لتوحيد المملكة وتطوير مهارات الطلاب والمعارف الوطنية.
-- تنمية المواهب الإبداعية والثقافية والمشاركة الطلابية الفاعلة في البرامج.</textarea>
+                <!-- الأهداف (إظهار العنوان بارزاً وثابتاً فوق الإطار دون أي حجب) -->
+                <div class="custom-field-box flex-1 min-h-[145px] p-3 pt-4 flex flex-col justify-around">
+                    <span class="custom-field-label" style="z-index: 40;">الأهـــــداف:</span>
+                    
+                    <div class="flex items-start gap-1.5 w-full">
+                        <span class="font-black text-[#169994] text-xs mt-0.5 shrink-0 select-none">.1</span>
+                        <textarea rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف الأول هنا...">تعزيز قيم الانتماء الوطني والولاء للقيادة الرشيدة في نفوس الطلاب.</textarea>
+                    </div>
+
+                    <div class="flex items-start gap-1.5 w-full">
+                        <span class="font-black text-[#169994] text-xs mt-0.5 shrink-0 select-none">.2</span>
+                        <textarea rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف الثاني هنا...">إبراز الدور التاريخي لتوحيد المملكة وتطوير مهارات الطلاب والمعارف الوطنية.</textarea>
+                    </div>
+
+                    <div class="flex items-start gap-1.5 w-full">
+                        <span class="font-black text-[#169994] text-xs mt-0.5 shrink-0 select-none">.3</span>
+                        <textarea rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف الثالث هنا...">تنمية المواهب الإبداعية والثقافية والمشاركة الطلابية الفاعلة في البرامج.</textarea>
+                    </div>
                 </div>
 
             </div>
 
         </div>
 
-        <!-- 3. خانة الشواهد: نازلة تحت الخانات اللي فوقها مباشرة بمسافة متناسقة ومكالمة لتصميم الصفحة -->
-        <div class="relative border-2 border-[#169994] rounded-2xl p-3 pt-5 mt-4 mb-2 flex-1 flex flex-col justify-center">
-            <!-- شريط عنوان الشواهد: موقع مضبوط مباشرة تحت الخانات دون تداخل -->
-            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-white px-5 z-10 shadow-none">
+        <!-- 3. خانة الشواهد: عنوان واضح مع أدوات تكبير وتصغير مرنة لكل شاهد مع أبعاد مقفلة بدقة -->
+        <div class="relative border-2 border-[#169994] rounded-2xl p-3 pt-5 mt-4 mb-2 flex-1 min-h-0 flex flex-col justify-center">
+            <!-- شريط عنوان الشواهد -->
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-white px-5 z-20">
                 <span class="text-sm sm:text-base font-black text-[#169994] tracking-widest whitespace-nowrap">الشـواهــد</span>
             </div>
 
-            <!-- شبكة الشواهد الأربعة بحجم أكبر ومرن -->
-            <div class="grid grid-cols-2 gap-3 h-full">
+            <!-- شبكة الشواهد الأربعة بأبعاد مقفلة ومحكمة -->
+            <div class="grid grid-cols-2 grid-rows-2 gap-3 h-full w-full min-h-0">
                 
                 <!-- شاهد 1 -->
-                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-1" accept="image/*" class="hidden" onchange="previewEvidence(event, 1)">
                     <label for="evidence-1" id="label-1" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
@@ -392,17 +414,19 @@
                         </div>
                         <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (1)</span>
                     </label>
-                    <div id="box-1" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
-                        <img id="img-1" src="" alt="شاهد 1" class="w-full h-full object-contain">
-                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
-                            <label for="evidence-1" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
-                            <button type="button" onclick="clearEvidence(1)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                    <div id="box-1" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
+                        <img id="img-1" src="" alt="شاهد 1" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
+                        <!-- أدوات التحكم المرنة (تكبير وتصغير) -->
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+                            <button type="button" onclick="zoomImage(1, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
+                            <button type="button" onclick="zoomImage(1, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
+                            <button type="button" onclick="clearEvidence(1)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
                         </div>
                     </div>
                 </div>
 
                 <!-- شاهد 2 -->
-                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-2" accept="image/*" class="hidden" onchange="previewEvidence(event, 2)">
                     <label for="evidence-2" id="label-2" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
@@ -410,17 +434,18 @@
                         </div>
                         <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (2)</span>
                     </label>
-                    <div id="box-2" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
-                        <img id="img-2" src="" alt="شاهد 2" class="w-full h-full object-contain">
-                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
-                            <label for="evidence-2" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
-                            <button type="button" onclick="clearEvidence(2)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                    <div id="box-2" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
+                        <img id="img-2" src="" alt="شاهد 2" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+                            <button type="button" onclick="zoomImage(2, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
+                            <button type="button" onclick="zoomImage(2, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
+                            <button type="button" onclick="clearEvidence(2)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
                         </div>
                     </div>
                 </div>
 
                 <!-- شاهد 3 -->
-                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-3" accept="image/*" class="hidden" onchange="previewEvidence(event, 3)">
                     <label for="evidence-3" id="label-3" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
@@ -428,17 +453,18 @@
                         </div>
                         <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (3)</span>
                     </label>
-                    <div id="box-3" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
-                        <img id="img-3" src="" alt="شاهد 3" class="w-full h-full object-contain">
-                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
-                            <label for="evidence-3" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
-                            <button type="button" onclick="clearEvidence(3)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                    <div id="box-3" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
+                        <img id="img-3" src="" alt="شاهد 3" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+                            <button type="button" onclick="zoomImage(3, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
+                            <button type="button" onclick="zoomImage(3, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
+                            <button type="button" onclick="clearEvidence(3)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
                         </div>
                     </div>
                 </div>
 
                 <!-- شاهد 4 -->
-                <div class="relative min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-4" accept="image/*" class="hidden" onchange="previewEvidence(event, 4)">
                     <label for="evidence-4" id="label-4" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
@@ -446,11 +472,12 @@
                         </div>
                         <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (4)</span>
                     </label>
-                    <div id="box-4" class="hidden w-full h-full relative flex items-center justify-center p-1 bg-white">
-                        <img id="img-4" src="" alt="شاهد 4" class="w-full h-full object-contain">
-                        <div class="no-print no-print-in-preview absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
-                            <label for="evidence-4" class="px-2 py-1 bg-white text-slate-800 text-[10px] font-bold rounded cursor-pointer shadow">تغيير</label>
-                            <button type="button" onclick="clearEvidence(4)" class="px-2 py-1 bg-rose-600 text-white text-[10px] font-bold rounded shadow">حذف</button>
+                    <div id="box-4" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
+                        <img id="img-4" src="" alt="شاهد 4" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+                            <button type="button" onclick="zoomImage(4, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
+                            <button type="button" onclick="zoomImage(4, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
+                            <button type="button" onclick="clearEvidence(4)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
                         </div>
                     </div>
                 </div>
@@ -458,26 +485,22 @@
             </div>
         </div>
 
-        <!-- 4. مدير المدرسة والتوقيع: محاذاة لليسار ومطابق تماماً للصورة المعطاة -->
+        <!-- 4. مدير المدرسة والتوقيع -->
         <div class="w-full flex justify-end my-1 px-4">
             <div class="relative w-64 flex flex-col items-center text-center">
                 
-                <!-- كلمة (مدير المدرسة) باللون الأسود الواضح كما في الصورة -->
                 <div class="font-bold text-slate-900 text-[16px] sm:text-[17px] tracking-tight leading-none select-none">
                     مدير المدرسة
                 </div>
 
-                <!-- مساحة التوقيع المتداخلة بدقة بين كلمة مدير المدرسة واسم المدير -->
                 <div class="relative w-full h-11 -my-2 flex items-center justify-center group z-10">
                     <input type="file" id="sig-input" accept="image/*" class="hidden" onchange="previewSignature(event)">
                     
-                    <!-- زر الرفع المبدئي الخفيف -->
                     <label for="sig-input" id="sig-label" class="no-print-in-preview cursor-pointer px-2.5 py-0.5 rounded-full text-[#169994] hover:bg-teal-50 border border-dashed border-[#169994]/50 transition flex items-center gap-1 bg-white/90 shadow-sm">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                         <span class="text-[11px] font-bold">رفع التوقيع</span>
                     </label>
 
-                    <!-- معاينة التوقيع المرفوع (تداخل طبيعي مع نصوص الاسم والصفة ودمج حبر بدون خلفية بيضاء) -->
                     <div id="sig-box" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
                         <img id="sig-img" src="" alt="توقيع مدير المدرسة" class="max-h-16 w-auto object-contain mix-blend-multiply scale-110">
                         <button type="button" onclick="clearSignature()" class="no-print no-print-in-preview pointer-events-auto absolute -top-1 left-3 bg-rose-600 hover:bg-rose-700 text-white rounded-full p-1 shadow transition">
@@ -486,7 +509,6 @@
                     </div>
                 </div>
 
-                <!-- اسم المدير بخط أسود عريض متناسق كما بالصورة -->
                 <div class="w-full relative z-0">
                     <input 
                         type="text" 
@@ -500,29 +522,23 @@
             </div>
         </div>
 
-        <!-- 5. التذييل: الرؤية والرسالة ورمز الـ QR -->
+        <!-- 5. التذييل -->
         <footer class="w-full mt-1 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-3">
             
-            <!-- أشرطة الرؤية والرسالة بالحفظ التام للنصوص والألوان -->
             <div class="flex-1 flex flex-col gap-1">
-                
-                <!-- شريط الرؤية البرتقالي -->
                 <div class="bg-[#ef5a24] text-white py-0.5 px-4 rounded-full text-center shadow-sm">
                     <p class="text-[10px] sm:text-[11px] font-bold">
                         <span class="font-black">الرؤية:</span> (تميز - ريادة - إبداع) لمواكبة تحديات القرن الحادي والعشرين
                     </p>
                 </div>
 
-                <!-- شريط الرسالة البترولي -->
                 <div class="bg-[#169994] text-white py-0.5 px-4 rounded-full text-center shadow-sm">
                     <p class="text-[10px] sm:text-[11px] font-bold">
                         <span class="font-black">الرسالة:</span> بتعليم تنافسي تقني نكسب طلابنا مهارات تؤهلهم لبناء وطن طموح قوي منتج
                     </p>
                 </div>
-
             </div>
 
-            <!-- رمز الـ QR مع زر التغيير والرفع -->
             <div class="flex flex-col items-center group relative">
                 <div class="w-14 h-14 border-2 border-[#169994] rounded-xl p-1 bg-white flex items-center justify-center overflow-hidden shadow-sm">
                     <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://wahatalmarefa.edu.sa" alt="QR Code" class="w-full h-full object-contain">
@@ -539,9 +555,17 @@
     </main>
 
     <script>
-        /**
-         * تفعيل وضع المعاينة المباشرة (إخفاء أزرار الرفع والحواف لفحص التقرير كما يظهر للطباعة)
-         */
+        // تخزين مقياس الزوم لكل شاهد
+        const imageScales = { 1: 1, 2: 1, 3: 1, 4: 1 };
+
+        function zoomImage(index, delta) {
+            imageScales[index] = Math.max(0.5, Math.min(3.0, imageScales[index] + delta));
+            const img = document.getElementById(`img-${index}`);
+            if (img) {
+                img.style.transform = `scale(${imageScales[index]})`;
+            }
+        }
+
         let isPreviewMode = false;
         function togglePreviewMode() {
             isPreviewMode = !isPreviewMode;
@@ -557,10 +581,20 @@
             }
         }
 
-        /**
-         * تفعيل نافذة الطباعة والحفظ بتوافق كامل حتى داخل الـ iframe
-         */
+        // مزامنة قيم المدخلات لضمان ظهورها بالكامل عند الطباعة العادية أو التصدير
+        function syncInputValues() {
+            document.querySelectorAll('#printable-report input[type="text"], #printable-report textarea').forEach(el => {
+                el.setAttribute('value', el.value);
+                if (el.tagName.toLowerCase() === 'textarea') {
+                    el.textContent = el.value;
+                }
+            });
+        }
+
+        window.addEventListener('beforeprint', syncInputValues);
+
         function handlePrint() {
+            syncInputValues();
             try {
                 window.focus();
                 window.print();
@@ -580,7 +614,8 @@
                                 html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; background: #fff; overflow: hidden; }
                                 .report-page { width: 210mm !important; height: 297mm !important; max-height: 297mm !important; padding: 8mm 10mm 6mm 10mm !important; margin: 0 auto !important; box-shadow: none !important; page-break-after: avoid !important; }
                                 .no-print, .no-print-in-preview, .program-label-text { display: none !important; }
-                                input { border: none !important; background: transparent !important; }
+                                input, textarea { border: none !important; background: transparent !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+                                #program-name-input { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
                             </style>
                         </head>
                         <body class="p-0 m-0 flex justify-center">
@@ -598,56 +633,40 @@
             }
         }
 
-        /**
-         * رفع واستعراض اللوجوهات المخصصة بدون صور افتراضية مسبقة
-         */
         function previewLogo(event, imgId, placeholderId) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = document.getElementById(imgId);
                 const placeholder = document.getElementById(placeholderId);
-                if (img) {
-                    img.src = e.target.result;
-                    img.classList.remove('hidden');
-                }
-                if (placeholder) {
-                    placeholder.classList.add('hidden');
-                }
+                if (img) { img.src = e.target.result; img.classList.remove('hidden'); }
+                if (placeholder) { placeholder.classList.add('hidden'); }
             };
             reader.readAsDataURL(file);
         }
 
-        /**
-         * رفع واستعراض الصور العامة (لوجوهات وروابط QR)
-         */
         function previewImage(event, imgElementId) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
-                const targetImg = document.getElementById(imgElementId);
-                targetImg.src = e.target.result;
+                document.getElementById(imgElementId).src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        /**
-         * رفع واستعراض الشواهد الأربعة
-         */
         function previewEvidence(event, index) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = document.getElementById(`img-${index}`);
                 const box = document.getElementById(`box-${index}`);
                 const label = document.getElementById(`label-${index}`);
 
+                imageScales[index] = 1;
+                img.style.transform = 'scale(1)';
                 img.src = e.target.result;
                 box.classList.remove('hidden');
                 label.classList.add('hidden');
@@ -655,9 +674,6 @@
             reader.readAsDataURL(file);
         }
 
-        /**
-         * حذف صورة شاهد معين
-         */
         function clearEvidence(index) {
             const input = document.getElementById(`evidence-${index}`);
             const img = document.getElementById(`img-${index}`);
@@ -666,17 +682,14 @@
 
             input.value = '';
             img.src = '';
+            imageScales[index] = 1;
             box.classList.add('hidden');
             label.classList.remove('hidden');
         }
 
-        /**
-         * رفع ومعاينة توقيع مدير المدرسة
-         */
         function previewSignature(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = document.getElementById('sig-img');
@@ -690,9 +703,6 @@
             reader.readAsDataURL(file);
         }
 
-        /**
-         * حذف توقيع مدير المدرسة
-         */
         function clearSignature() {
             const input = document.getElementById('sig-input');
             const img = document.getElementById('sig-img');
@@ -705,9 +715,6 @@
             label.classList.remove('hidden');
         }
 
-        /**
-         * تفريغ جميع الحقول النصية والشواهد
-         */
         function resetForm() {
             document.querySelectorAll('#printable-report input[type="text"], #printable-report textarea').forEach(input => {
                 input.value = '';
@@ -717,7 +724,6 @@
             }
             clearSignature();
             
-            // إعادة ضبط اللوجوهات لمربعات الرفع الفارغة
             ['accreditation', 'ministry', 'company'].forEach(key => {
                 const img = document.getElementById(`logo-${key}-img`);
                 const placeholder = document.getElementById(`logo-${key}-placeholder`);
