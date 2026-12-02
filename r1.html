@@ -6,10 +6,10 @@
     <title>استمارة توثيق برنامج - مدارس واحة المعرفة الأهلية</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- خط القاهرة المعتمد للتقارير الرسمية -->
+    <!-- الخطوط العربية المعتمدة للتقارير الرسمية -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -42,7 +42,7 @@
             padding: 0;
         }
 
-        /* Container that matches exact A4 dimensions (210mm x 297mm) */
+        /* حاوية ورقة التقرير بمقاس A4 الدقيق (210mm x 297mm) */
         .report-page {
             width: 210mm;
             max-width: 100%;
@@ -59,13 +59,12 @@
             overflow: hidden;
         }
 
-        /* Custom bordered fieldset styling to match original design */
         .custom-field-box {
             position: relative;
             border: 2px solid #169994;
             border-radius: 12px;
             background-color: #ffffff;
-            margin-top: 10px; /* مساحة علوية كافية لضمان عدم تداخل العنوان مع المحتوى */
+            margin-top: 10px;
         }
 
         .custom-field-label {
@@ -100,7 +99,6 @@
             border-radius: 8px;
         }
 
-        /* إخفاء أشرطة التمرير في خانة الأهداف نهائياً مع السماح بالاحتواء */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -109,7 +107,20 @@
             scrollbar-width: none;
         }
 
-        /* Printing adjustments for precise A4 output */
+        /* تمييز الحقول الإلزامية الناقصة */
+        @keyframes shakeField {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .validation-error {
+            border-color: #e11d48 !important;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.25) !important;
+            background-color: #fff1f2 !important;
+            animation: shakeField 0.35s ease-in-out;
+        }
+
+        /* إعدادات الطباعة */
         @page {
             size: A4 portrait;
             margin: 0;
@@ -145,7 +156,6 @@
             .custom-input:focus {
                 background-color: transparent !important;
             }
-            /* ضمان ظهور جميع خانات ونصوص الترويسة والإدخال بوضوح تام دون أي اقتصاص أو اختفاء عند الطباعة */
             input, textarea {
                 color: #0f172a !important;
                 -webkit-text-fill-color: #0f172a !important;
@@ -155,72 +165,151 @@
                 background: transparent !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
+                resize: none !important;
             }
-            /* استثناء اسم البرنامج ليبقى باللون الأبيض الناصع فوق الشريط الكحلي */
             #program-name-input {
                 color: #ffffff !important;
                 -webkit-text-fill-color: #ffffff !important;
             }
+            .program-label-text {
+                display: none !important;
+            }
+            .hide-in-preview-print {
+                display: none !important;
+            }
+            .evidence-box-no-desc {
+                padding-bottom: 0.25rem !important;
+            }
+            input::placeholder, textarea::placeholder {
+                color: transparent !important;
+            }
+            .validation-error {
+                box-shadow: none !important;
+                background-color: transparent !important;
+            }
         }
 
-        /* تنسيقات وضع المعاينة المباشر على الشاشة */
-        body.in-preview-mode .no-print-in-preview {
+        body.in-preview-mode .no-print-in-preview,
+        body.in-preview-mode .hide-in-preview-print {
             display: none !important;
+        }
+        body.in-preview-mode .evidence-box-no-desc {
+            padding-bottom: 0.25rem !important;
+        }
+        body.in-preview-mode input::placeholder,
+        body.in-preview-mode textarea::placeholder {
+            color: transparent !important;
         }
         body.in-preview-mode .custom-field-box {
             border-color: #169994 !important;
         }
-        body.in-preview-mode input, 
+        body.in-preview-mode input,
         body.in-preview-mode textarea {
             pointer-events: none;
             user-select: none;
         }
-
-        /* إخفاء كلمة "اسم البرنامج :" في وضع المعاينة وعند الطباعة */
         body.in-preview-mode .program-label-text {
             display: none !important;
-        }
-        @media print {
-            .program-label-text {
-                display: none !important;
-            }
         }
     </style>
 </head>
 <body class="min-h-screen py-4 sm:py-8 flex flex-col items-center">
 
-    <header class="no-print w-full max-w-[820px] mb-4 px-4 py-3 bg-white/95 backdrop-blur rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 border border-slate-200">
+    <!-- نافذة تأكيد التفريغ -->
+    <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl transform scale-100 transition-transform text-center">
+            <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">تأكيد تفريغ الحقول</h3>
+            <p class="text-sm font-semibold text-slate-600 mb-6">هل أنت متأكد أنك تريد مسح جميع البيانات والصور من التقرير؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <div class="flex justify-center gap-3">
+                <button type="button" onclick="closeConfirmModal()" class="px-5 py-2 text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">إلغاء</button>
+                <button type="button" onclick="executeResetForm()" class="px-5 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow-md shadow-rose-600/30">نعم، أفرغ الحقول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تنبيه الحقول الإلزامية الناقصة -->
+    <div id="validation-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl text-center">
+            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1">حقول إلزامية ناقصة</h3>
+            <p class="text-xs font-semibold text-slate-600 mb-4">يرجى استكمال الحقول التالية قبل المعاينة أو الطباعة:</p>
+            <ul id="validation-missing-list" class="text-right bg-rose-50/70 border border-rose-200 rounded-xl p-3 mb-5 max-h-56 overflow-y-auto space-y-1.5 text-xs font-bold text-rose-700">
+            </ul>
+            <button type="button" onclick="closeValidationModal()" class="w-full px-5 py-2.5 text-sm font-bold text-white bg-[#169994] hover:bg-[#127e7a] rounded-xl transition shadow-md">
+                حسناً، سأقوم بإكمالها
+            </button>
+        </div>
+    </div>
+
+    <!-- مؤشر الحفظ التلقائي والإشعارات -->
+    <div id="save-indicator" class="no-print fixed top-5 left-5 bg-teal-600/95 backdrop-blur text-white px-4 py-2 rounded-xl text-xs font-bold shadow-lg flex items-center gap-2 opacity-0 hidden transition-opacity duration-300 z-50">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+        <span id="save-indicator-text">تم الحفظ تلقائياً</span>
+    </div>
+
+    <!-- شريط الأدوات العلوي -->
+    <header class="no-print w-full max-w-[850px] mb-4 px-4 py-3 bg-white/95 backdrop-blur rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 border border-slate-200">
         <div class="flex items-center gap-2">
             <span class="text-2xl">📋</span>
             <div>
                 <h1 class="text-sm sm:text-base font-black text-slate-800">استمارة توثيق برنامج - مدارس واحة المعرفة الأهلية</h1>
-                <p class="text-[11px] text-slate-500 font-semibold">املأ الحقول، عاين التقرير النهائي بوضوح، واطبع أو احفظ بصيغة PDF</p>
+                <p class="text-[11px] text-slate-500 font-semibold">املأ الحقول، عاين التقرير، اطبع أو صّدر (يتم حفظ البيانات والشعارات والتوقيع تلقائياً على جهازك)</p>
             </div>
         </div>
 
         <div class="flex items-center flex-wrap gap-2">
-            <!-- زر التبديل لوضع المعاينة الفورية النظيفة -->
+            <!-- أدوات التحكم بخط الحقل المحدد -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1.5 rounded-xl border border-slate-200 shadow-sm" title="تنسيق الحقل المحدد">
+                <span id="active-field-badge" class="hidden sm:inline-block text-[10px] font-bold text-slate-500 bg-white px-2 py-1 rounded border border-slate-200 max-w-[95px] truncate">اختر حقلاً</span>
+                <select id="font-family-select" onchange="changeSelectedFieldFontFamily(this.value)" class="bg-white border border-slate-200 text-xs sm:text-sm outline-none rounded p-1 text-slate-700 font-bold cursor-pointer hover:border-[#169994] transition" title="نوع خط الحقل المحدد">
+                    <option value="Cairo">Cairo</option>
+                    <option value="Tajawal">Tajawal</option>
+                    <option value="Almarai">Almarai</option>
+                </select>
+                <div class="w-[1px] h-5 bg-slate-300 mx-0.5"></div>
+                <button type="button" id="btn-font-bold" onmousedown="event.preventDefault()" onclick="toggleSelectedFieldBold()" class="px-2.5 py-1 bg-white hover:bg-slate-200 text-slate-700 rounded font-black transition text-xs sm:text-sm border border-slate-200" title="تبديل بين الخط العريض والعادي للحقل المحدد">
+                    B
+                </button>
+                <div class="w-[1px] h-5 bg-slate-300 mx-0.5"></div>
+                <div class="flex items-center gap-0.5 bg-white border border-slate-200 rounded p-0.5">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="changeSelectedFieldFontSize(1)" class="px-1.5 py-0.5 hover:bg-slate-100 text-slate-700 rounded font-bold transition text-xs" title="تكبير خط الحقل المحدد">
+                        A+
+                    </button>
+                    <span id="font-size-display" class="text-[11px] font-bold text-slate-600 px-1 min-w-[28px] text-center select-none">--</span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="changeSelectedFieldFontSize(-1)" class="px-1.5 py-0.5 hover:bg-slate-100 text-slate-700 rounded font-bold transition text-xs" title="تصغير خط الحقل المحدد">
+                        A-
+                    </button>
+                </div>
+            </div>
+
+            <!-- زر المعاينة -->
             <button type="button" id="preview-toggle-btn" onclick="togglePreviewMode()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow transition flex items-center gap-1.5 text-xs sm:text-sm">
                 <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                <span id="preview-btn-text">معاينة التقرير (إخفاء أزرار الرفع)</span>
+                <span id="preview-btn-text">معاينة التقرير</span>
             </button>
 
             <!-- زر الطباعة وتصدير PDF -->
             <button type="button" onclick="handlePrint()" class="px-4 py-2 bg-[#169994] hover:bg-[#127e7a] text-white font-bold rounded-xl shadow transition flex items-center gap-1.5 text-xs sm:text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                <span>طباعة / حفظ PDF</span>
+                <span>طباعة / PDF</span>
             </button>
 
-            <!-- زر تفريغ الحقول -->
-            <button type="button" onclick="resetForm()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-xs sm:text-sm">
+            <!-- زر تفريغ الحقول بنافذة تأكيد -->
+            <button type="button" onclick="showConfirmModal()" class="px-3 py-2 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold rounded-xl transition text-xs sm:text-sm">
                 تفريغ الحقول
             </button>
         </div>
     </header>
 
+    <!-- ورقة التقرير الرسمية A4 -->
     <main id="printable-report" class="report-page p-5 pt-4">
 
-        <!-- الشريط العلوي الملون (الأساسي في الهوية) -->
+        <!-- الشريط العلوي الملون -->
         <div class="absolute top-0 left-0 right-0 h-2.5 flex">
             <div class="w-1/3 bg-[#32a852]"></div>
             <div class="w-1/4 bg-[#fbbc04]"></div>
@@ -230,16 +319,14 @@
 
         <!-- الترويسة والشعارات -->
         <div class="w-full pt-1 pb-1">
-            <!-- صف الشعارات والديباجة على مستوى أفقي واحد متطابق -->
             <div class="flex items-center justify-between gap-1 sm:gap-2 px-1">
-
-                <!-- 1. أقصى اليمين: ختم الاعتماد المدرسي -->
+                <!-- شعار الاعتماد -->
                 <div class="flex flex-col items-center relative group shrink-0">
-                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center relative">
-                        <img id="logo-accreditation-img" src="" alt="شعار الاعتماد" class="hidden w-full h-full object-contain">
+                    <div id="wrap-logo-accreditation" class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center relative rounded-xl border border-transparent transition">
+                        <img id="logo-accreditation-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="شعار الاعتماد" class="hidden w-full h-full object-contain">
                         <label for="logo-accreditation-input" id="logo-accreditation-placeholder" class="no-print-in-preview cursor-pointer flex flex-col items-center justify-center text-center text-slate-400 hover:text-[#169994] p-2 hover:bg-slate-50 rounded-xl transition">
                             <svg class="w-6 h-6 mb-1 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                            <span class="text-[10px] font-bold leading-tight">رفع ختم الاعتماد</span>
+                            <span class="text-[10px] font-bold leading-tight">رفع ختم الاعتماد <span class="text-rose-500">*</span></span>
                         </label>
                     </div>
                     <label for="logo-accreditation-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9.5px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
@@ -249,18 +336,15 @@
                     <input type="file" id="logo-accreditation-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-accreditation-img', 'logo-accreditation-placeholder')">
                 </div>
 
-                <!-- 2. الوسط: كتلة موحدة تضم (شعار الوزارة + الفاصل + نصوص الديباجة بمحاذاة وارتفاع متطابق + اسم المدرسة كامل) -->
+                <!-- الوسط: شعار الوزارة + بيانات الإدارة والمدرسة -->
                 <div class="flex-1 max-w-[430px] flex flex-col items-center justify-center px-1">
-                    
                     <div class="flex items-center justify-center w-full gap-1.5 sm:gap-2">
-                        
-                        <!-- شعار وزارة التعليم -->
                         <div class="flex flex-col items-center relative group shrink-0">
-                            <div class="w-20 h-16 sm:w-24 sm:h-20 flex items-center justify-center relative">
-                                <img id="logo-ministry-img" src="" alt="شعار الوزارة" class="hidden w-full h-full object-contain">
+                            <div id="wrap-logo-ministry" class="w-20 h-16 sm:w-24 sm:h-20 flex items-center justify-center relative rounded-xl border border-transparent transition">
+                                <img id="logo-ministry-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="شعار الوزارة" class="hidden w-full h-full object-contain">
                                 <label for="logo-ministry-input" id="logo-ministry-placeholder" class="no-print-in-preview cursor-pointer flex flex-col items-center justify-center text-center text-slate-400 hover:text-[#169994] p-1 hover:bg-slate-50 rounded-xl transition">
                                     <svg class="w-5 h-5 mb-0.5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                                    <span class="text-[9.5px] font-bold leading-tight">رفع شعار الوزارة</span>
+                                    <span class="text-[9.5px] font-bold leading-tight">رفع شعار الوزارة <span class="text-rose-500">*</span></span>
                                 </label>
                             </div>
                             <label for="logo-ministry-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
@@ -270,37 +354,33 @@
                             <input type="file" id="logo-ministry-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-ministry-img', 'logo-ministry-placeholder')">
                         </div>
 
-                        <!-- خط فاصل عمودي يتطابق مع ارتفاع السطور -->
                         <div class="h-20 sm:h-22 w-[1.5px] bg-[#c59b27] opacity-90 shrink-0 mx-1"></div>
 
-                        <!-- ديباجة الترويسة بمحاذاة رأسية متطابقة ومساحة كافية تمنع أي قص عند الطباعة -->
                         <div class="h-20 sm:h-22 flex flex-col justify-between text-center shrink-0 min-w-[170px] sm:min-w-[185px] py-0.5 overflow-visible">
-                            <input type="text" value="المملكة العربية السعودية" class="w-full text-center font-bold text-slate-800 text-[11px] sm:text-[12px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
-                            <input type="text" value="وزارة التـعـلـيـم" class="w-full text-center font-black text-slate-900 text-[12.5px] sm:text-[14px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
-                            <input type="text" value="الإدارة العامة للتعليم" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
-                            <input type="text" value="بمنطقة الحدود الشمالية" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
+                            <input type="text" id="country-input" value="المملكة العربية السعودية" class="w-full text-center font-bold text-slate-800 text-[11px] sm:text-[12px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
+                            <input type="text" id="ministry-input" value="وزارة التـعـلـيـم" class="w-full text-center font-black text-slate-900 text-[12.5px] sm:text-[14px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
+                            <input type="text" id="dept-input" value="الإدارة العامة للتعليم" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
+                            <input type="text" id="region-input" value="بمنطقة الحدود الشمالية" class="w-full text-center font-bold text-slate-800 text-[10.5px] sm:text-[11.5px] leading-tight outline-none border-b border-transparent focus:border-slate-300 py-0.5 bg-transparent">
                         </div>
-
                     </div>
 
-                    <!-- اسم المدرسة: مكتمل بالكامل -->
                     <div class="w-full mt-1 pt-0.5 border-t border-slate-100/80">
-                        <input 
-                            type="text" 
-                            value="مدارس واحة المعرفة الأهلية (ابتدائي - متوسط)" 
+                        <input
+                            type="text"
+                            id="school-name-input"
+                            value="مدارس واحة المعرفة الأهلية (ابتدائي - متوسط)"
                             class="w-full text-center font-black text-slate-900 text-[13.5px] sm:text-[15px] outline-none border-b border-transparent focus:border-[#169994] py-0.5 px-1 tracking-tight whitespace-nowrap"
                         >
                     </div>
-
                 </div>
 
-                <!-- 3. أقصى اليسار: لوجو شركة واحة المعرفة -->
+                <!-- شعار الشركة -->
                 <div class="flex flex-col items-center relative group shrink-0">
-                    <div class="w-28 h-20 sm:w-36 sm:h-24 flex items-center justify-center relative">
-                        <img id="logo-company-img" src="" alt="شعار الشركة" class="hidden w-full h-full object-contain">
+                    <div id="wrap-logo-company" class="w-28 h-20 sm:w-36 sm:h-24 flex items-center justify-center relative rounded-xl border border-transparent transition">
+                        <img id="logo-company-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="شعار الشركة" class="hidden w-full h-full object-contain">
                         <label for="logo-company-input" id="logo-company-placeholder" class="no-print-in-preview cursor-pointer flex flex-col items-center justify-center text-center text-slate-400 hover:text-[#169994] p-2 hover:bg-slate-50 rounded-xl transition">
                             <svg class="w-6 h-6 mb-1 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                            <span class="text-[10px] font-bold leading-tight">رفع لوجو الشركة</span>
+                            <span class="text-[10px] font-bold leading-tight">رفع لوجو الشركة <span class="text-rose-500">*</span></span>
                         </label>
                     </div>
                     <label for="logo-company-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9.5px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
@@ -309,20 +389,19 @@
                     </label>
                     <input type="file" id="logo-company-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'logo-company-img', 'logo-company-placeholder')">
                 </div>
-
             </div>
-
         </div>
 
-        <!-- 1. شريط اسم البرنامج -->
+        <!-- شريط اسم البرنامج -->
         <div class="w-full mt-1 mb-2">
-            <div class="w-full bg-[#1a415b] text-white rounded-xl py-2 px-4 shadow-sm flex items-center justify-center">
+            <div id="wrap-program-name" class="w-full bg-[#1a415b] text-white rounded-xl py-2 px-4 shadow-sm flex items-center justify-center border-2 border-transparent transition">
                 <div class="w-full max-w-xl flex items-center justify-center gap-3">
-                    <span class="program-label-text text-base font-black tracking-wide whitespace-nowrap">اسم البرنامج :</span>
-                    <input 
-                        type="text" 
+                    <span class="program-label-text text-base font-black tracking-wide whitespace-nowrap">اسم البرنامج <span class="text-rose-400">*</span> :</span>
+                    <input
+                        type="text"
                         id="program-name-input"
-                        value="اليوم الوطني السعودي 94 (نحلم ونحقق)" 
+                        required
+                        value="اليوم الوطني السعودي 94 (نحلم ونحقق)"
                         placeholder="اكتب اسم البرنامج هنا..."
                         class="flex-1 bg-transparent text-white font-black text-center text-base outline-none border-b border-teal-300/40 focus:border-teal-300 pb-0.5"
                     >
@@ -330,94 +409,97 @@
             </div>
         </div>
 
-        <!-- 2. شبكة الخانات (المنفذ، مكان التنفيذ، المستهدفون، الأهداف، عدد المستفيدين، تاريخ التنفيذ) -->
+        <!-- بيانات البرنامج والأهداف -->
         <div class="grid grid-cols-2 gap-3 mt-2 mb-3 items-stretch">
-
-            <!-- العمود الأيمن: المنفذ، المستهدفون، عدد المستفيدين، تاريخ التنفيذ -->
+            <!-- العمود الأيمن -->
             <div class="flex flex-col gap-2.5 justify-between">
-                
-                <!-- المنفذ -->
                 <div class="custom-field-box h-10 flex items-center">
-                    <span class="custom-field-label">المـنـفـذ:</span>
-                    <input type="text" value="رائد النشاط الطلابي" placeholder="اسم المنفذ..." class="custom-input">
+                    <span class="custom-field-label">المـنـفـذ:<span class="no-print no-print-in-preview text-rose-500 mr-0.5">*</span></span>
+                    <input type="text" id="executor-input" required value="رائد النشاط الطلابي" placeholder="اسم المنفذ..." class="custom-input font-bold">
                 </div>
-
-                <!-- المستهدفون -->
                 <div class="custom-field-box h-10 flex items-center">
-                    <span class="custom-field-label">المستهدفـون:</span>
-                    <input type="text" value="جميع طلاب المرحلة الابتدائية والمتوسطة" placeholder="الفئة المستهدفة..." class="custom-input">
+                    <span class="custom-field-label">المستهدفـون:<span class="no-print no-print-in-preview text-rose-500 mr-0.5">*</span></span>
+                    <input type="text" id="target-group-input" required value="جميع طلاب المرحلة الابتدائية والمتوسطة" placeholder="الفئة المستهدفة..." class="custom-input font-bold">
                 </div>
-
-                <!-- عدد المستفيدين -->
                 <div class="custom-field-box h-10 flex items-center">
-                    <span class="custom-field-label">عـدد المستفيديـن:</span>
-                    <input type="text" value="450 طالب" placeholder="العدد..." class="custom-input">
+                    <span class="custom-field-label">عـدد المستفيديـن:<span class="no-print no-print-in-preview text-rose-500 mr-0.5">*</span></span>
+                    <input type="text" id="beneficiaries-count-input" required value="450 طالب" placeholder="العدد..." class="custom-input font-bold">
                 </div>
-
-                <!-- تاريخ التنفيذ -->
                 <div class="custom-field-box h-10 flex items-center">
-                    <span class="custom-field-label">تاريخ التنفيـذ:</span>
-                    <input type="text" value="الخميس 19 / 03 / 1446 هـ" placeholder="التاريخ..." class="custom-input">
+                    <span class="custom-field-label">تاريخ التنفيـذ:<span class="no-print no-print-in-preview text-rose-500 mr-0.5">*</span></span>
+                    <input type="text" id="execution-date-input" required value="الخميس 19 / 03 / 1446 هـ" placeholder="التاريخ..." class="custom-input font-bold">
                 </div>
-
             </div>
 
-            <!-- العمود الأيسر: مكان التنفيذ والأهداف -->
-            <div class="flex flex-col gap-2.5 justify-between">
-
-                <!-- مكان التنفيذ -->
+            <!-- العمود الأيسر: مكان التنفيذ والأهداف الديناميكية -->
+            <div class="flex flex-col gap-2.5 justify-between relative">
                 <div class="custom-field-box h-10 flex items-center">
-                    <span class="custom-field-label">مـكـان التنفيـذ:</span>
-                    <input type="text" value="مسرح ومدارس واحة المعرفة الأهلية" placeholder="المكان..." class="custom-input">
+                    <span class="custom-field-label">مـكـان التنفيـذ:<span class="no-print no-print-in-preview text-rose-500 mr-0.5">*</span></span>
+                    <input type="text" id="execution-place-input" required value="مسرح ومدارس واحة المعرفة الأهلية" placeholder="المكان..." class="custom-input font-bold">
                 </div>
 
-                <!-- الأهداف (إظهار العنوان بارزاً وثابتاً فوق الإطار دون أي حجب) -->
-                <div class="custom-field-box flex-1 min-h-[145px] p-3 pt-4 flex flex-col justify-around">
-                    <span class="custom-field-label" style="z-index: 40;">الأهـــــداف:</span>
-                    
-                    <div class="flex items-start gap-1.5 w-full">
-                        <span class="font-black text-[#169994] text-xs mt-0.5 shrink-0 select-none">.1</span>
-                        <textarea rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف الأول هنا...">تعزيز قيم الانتماء الوطني والولاء للقيادة الرشيدة في نفوس الطلاب.</textarea>
+                <div id="wrap-goals" class="custom-field-box flex-1 min-h-[145px] max-h-[175px] p-3 pt-5 flex flex-col relative">
+                    <span class="custom-field-label" style="z-index: 40;">الأهـــــداف:<span class="no-print no-print-in-preview text-rose-500 mr-0.5">*</span></span>
+                    <!-- أدوات التحكم بالأهداف: إضافة هدف + مساعد الأهداف -->
+                    <div class="no-print no-print-in-preview absolute -top-3.5 left-3 z-50 flex items-center gap-1">
+                        <button type="button" onclick="addNewGoal()" class="text-[10px] px-2 py-0.5 font-bold bg-[#169994] hover:bg-[#127e7a] text-white rounded transition shadow-sm flex items-center gap-0.5" title="إضافة هدف جديد">
+                            <span>+ إضافة هدف</span>
+                        </button>
+                        <select id="goal-helper-select" onchange="fillGoals(this.value)" class="text-[10px] p-0.5 font-bold border border-[#169994] rounded bg-white text-[#169994] outline-none cursor-pointer hover:bg-teal-50 transition shadow-sm">
+                            <option value="">مساعد الأهداف</option>
+                            <option value="national">أهداف وطنية ومناسبات</option>
+                            <option value="scientific">أهداف علمية وتعليمية</option>
+                            <option value="behavioral">أهداف سلوكية وقيمية</option>
+                            <option value="activities">أهداف أنشطة ومواهب</option>
+                        </select>
                     </div>
 
-                    <div class="flex items-start gap-1.5 w-full">
-                        <span class="font-black text-[#169994] text-xs mt-0.5 shrink-0 select-none">.2</span>
-                        <textarea rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف الثاني هنا...">إبراز الدور التاريخي لتوحيد المملكة وتطوير مهارات الطلاب والمعارف الوطنية.</textarea>
-                    </div>
+                    <!-- حاوية الأهداف القابلة للإضافة والحذف -->
+                    <div id="goals-container" class="flex-1 flex flex-col justify-start gap-1 overflow-y-auto no-scrollbar mt-1">
+                        <div class="flex items-start gap-1 w-full goal-item group relative">
+                            <button type="button" onclick="removeGoalItem(this)" class="no-print no-print-in-preview text-rose-500 hover:bg-rose-100 rounded p-1 transition-all mt-0.5 opacity-60 group-hover:opacity-100 shrink-0" title="حذف الهدف">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                            <textarea id="goal-1" rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف هنا...">تعزيز قيم الانتماء الوطني والولاء للقيادة الرشيدة في نفوس الطلاب.</textarea>
+                        </div>
 
-                    <div class="flex items-start gap-1.5 w-full">
-                        <span class="font-black text-[#169994] text-xs mt-0.5 shrink-0 select-none">.3</span>
-                        <textarea rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف الثالث هنا...">تنمية المواهب الإبداعية والثقافية والمشاركة الطلابية الفاعلة في البرامج.</textarea>
+                        <div class="flex items-start gap-1 w-full goal-item group relative">
+                            <button type="button" onclick="removeGoalItem(this)" class="no-print no-print-in-preview text-rose-500 hover:bg-rose-100 rounded p-1 transition-all mt-0.5 opacity-60 group-hover:opacity-100 shrink-0" title="حذف الهدف">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                            <textarea id="goal-2" rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف هنا...">إبراز الدور التاريخي لتوحيد المملكة وتطوير مهارات الطلاب والمعارف الوطنية.</textarea>
+                        </div>
+
+                        <div class="flex items-start gap-1 w-full goal-item group relative">
+                            <button type="button" onclick="removeGoalItem(this)" class="no-print no-print-in-preview text-rose-500 hover:bg-rose-100 rounded p-1 transition-all mt-0.5 opacity-60 group-hover:opacity-100 shrink-0" title="حذف الهدف">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                            <textarea id="goal-3" rows="2" class="w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar" placeholder="اكتب الهدف هنا...">تنمية المواهب الإبداعية والثقافية والمشاركة الطلابية الفاعلة في البرامج.</textarea>
+                        </div>
                     </div>
                 </div>
-
             </div>
-
         </div>
 
-        <!-- 3. خانة الشواهد: عنوان واضح مع أدوات تكبير وتصغير مرنة لكل شاهد مع أبعاد مقفلة بدقة -->
+        <!-- قسم الشواهد -->
         <div class="relative border-2 border-[#169994] rounded-2xl p-3 pt-5 mt-4 mb-2 flex-1 min-h-0 flex flex-col justify-center">
-            <!-- شريط عنوان الشواهد -->
             <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-white px-5 z-20">
-                <span class="text-sm sm:text-base font-black text-[#169994] tracking-widest whitespace-nowrap">الشـواهــد</span>
+                <span class="text-sm sm:text-base font-black text-[#169994] tracking-widest whitespace-nowrap">الشـواهــد <span class="no-print no-print-in-preview text-rose-500">*</span></span>
             </div>
 
-            <!-- شبكة الشواهد الأربعة بأبعاد مقفلة ومحكمة -->
             <div class="grid grid-cols-2 grid-rows-2 gap-3 h-full w-full min-h-0">
-                
                 <!-- شاهد 1 -->
-                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <div id="wrap-evidence-1" class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-1" accept="image/*" class="hidden" onchange="previewEvidence(event, 1)">
                     <label for="evidence-1" id="label-1" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
                             <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         </div>
-                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (1)</span>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (1) <span class="text-rose-500">*</span></span>
                     </label>
                     <div id="box-1" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
-                        <img id="img-1" src="" alt="شاهد 1" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
-                        <!-- أدوات التحكم المرنة (تكبير وتصغير) -->
-                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+                        <img id="img-1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="شاهد 1" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30 pointer-events-auto">
                             <button type="button" onclick="zoomImage(1, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
                             <button type="button" onclick="zoomImage(1, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
                             <button type="button" onclick="clearEvidence(1)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
@@ -426,17 +508,17 @@
                 </div>
 
                 <!-- شاهد 2 -->
-                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <div id="wrap-evidence-2" class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-2" accept="image/*" class="hidden" onchange="previewEvidence(event, 2)">
                     <label for="evidence-2" id="label-2" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
                             <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         </div>
-                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (2)</span>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (2) <span class="text-rose-500">*</span></span>
                     </label>
                     <div id="box-2" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
-                        <img id="img-2" src="" alt="شاهد 2" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
-                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+                        <img id="img-2" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="شاهد 2" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30 pointer-events-auto">
                             <button type="button" onclick="zoomImage(2, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
                             <button type="button" onclick="zoomImage(2, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
                             <button type="button" onclick="clearEvidence(2)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
@@ -445,17 +527,17 @@
                 </div>
 
                 <!-- شاهد 3 -->
-                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <div id="wrap-evidence-3" class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-3" accept="image/*" class="hidden" onchange="previewEvidence(event, 3)">
                     <label for="evidence-3" id="label-3" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
                             <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         </div>
-                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (3)</span>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (3) <span class="text-rose-500">*</span></span>
                     </label>
                     <div id="box-3" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
-                        <img id="img-3" src="" alt="شاهد 3" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
-                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+                        <img id="img-3" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="شاهد 3" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30 pointer-events-auto">
                             <button type="button" onclick="zoomImage(3, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
                             <button type="button" onclick="zoomImage(3, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
                             <button type="button" onclick="clearEvidence(3)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
@@ -463,75 +545,118 @@
                     </div>
                 </div>
 
-                <!-- شاهد 4 -->
-                <div class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex items-center justify-center bg-slate-50 group">
+                <!-- شاهد 4 مع حقل الوصف -->
+                <div id="wrap-evidence-4" class="relative h-full w-full min-h-[145px] sm:min-h-[160px] border-2 border-[#169994] rounded-xl overflow-hidden flex flex-col items-center justify-center bg-slate-50 group">
                     <input type="file" id="evidence-4" accept="image/*" class="hidden" onchange="previewEvidence(event, 4)">
-                    <label for="evidence-4" id="label-4" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition">
+                    <label for="evidence-4" id="label-4" class="no-print-in-preview w-full h-full cursor-pointer flex flex-col items-center justify-center p-3 text-[#169994] hover:bg-[#169994]/5 transition z-10">
                         <div class="w-9 h-9 rounded-full bg-[#169994]/15 flex items-center justify-center mb-1 group-hover:scale-110 transition">
                             <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         </div>
-                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (4)</span>
+                        <span class="text-[12px] font-bold text-slate-700">رفع صورة الشاهد (4) <span class="text-rose-500">*</span></span>
                     </label>
-                    <div id="box-4" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 bg-white overflow-hidden">
-                        <img id="img-4" src="" alt="شاهد 4" class="max-w-full max-h-full object-contain transition-transform duration-200 pointer-events-none" style="transform: scale(1);">
-                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30">
+
+                    <div id="box-4" class="hidden absolute inset-0 w-full h-full flex items-center justify-center p-1 pb-6 bg-white overflow-hidden pointer-events-none">
+                        <img id="img-4" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="شاهد 4" class="max-w-full max-h-full object-contain transition-transform duration-200" style="transform: scale(1);">
+                        <div class="no-print no-print-in-preview absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur rounded-lg p-1 z-30 pointer-events-auto">
                             <button type="button" onclick="zoomImage(4, 0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تكبير">+</button>
                             <button type="button" onclick="zoomImage(4, -0.1)" class="w-6 h-6 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs" title="تصغير">-</button>
                             <button type="button" onclick="clearEvidence(4)" class="w-6 h-6 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs" title="حذف">×</button>
                         </div>
                     </div>
-                </div>
 
+                    <!-- وصف الشاهد الرابع -->
+                    <input type="text" id="evidence-4-desc" class="absolute bottom-0 left-0 w-full bg-white/90 backdrop-blur text-center text-[10.5px] sm:text-[11.5px] font-bold text-slate-800 border-t border-[#169994] py-1 outline-none pointer-events-auto z-20 placeholder-slate-400" placeholder="اكتب وصف الشاهد هنا (اختياري)...">
+                </div>
             </div>
         </div>
 
-        <!-- 4. مدير المدرسة والتوقيع -->
-        <div class="w-full flex justify-end my-1 px-4">
-            <div class="relative w-64 flex flex-col items-center text-center">
-                
+        <!-- توقيع رائد النشاط ومدير المدرسة -->
+        <div class="w-full flex justify-between items-start my-1 px-4 gap-4">
+            <!-- الجانب الأيمن: رائد النشاط -->
+            <div id="activity-leader-section" class="relative w-64 flex flex-col items-center text-center">
+                <div class="w-full relative z-0">
+                    <input
+                        type="text"
+                        id="activity-leader-title"
+                        value="رائد النشاط"
+                        placeholder="المسمى الوظيفي..."
+                        class="w-full text-center font-bold text-slate-900 text-[16px] sm:text-[17px] tracking-tight leading-none outline-none border-b border-transparent focus:border-[#169994] py-0 bg-transparent"
+                    >
+                </div>
+
+                <div class="relative w-full h-11 -my-2 flex items-center justify-center group z-10">
+                    <input type="file" id="sig-leader-input" accept="image/*" class="hidden" onchange="previewLeaderSignature(event)">
+
+                    <label for="sig-leader-input" id="sig-leader-label" class="no-print-in-preview cursor-pointer px-2.5 py-0.5 rounded-full text-[#169994] hover:bg-teal-50 border border-dashed border-[#169994]/50 transition flex items-center gap-1 bg-white/90 shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        <span class="text-[11px] font-bold">رفع التوقيع</span>
+                    </label>
+
+                    <div id="sig-leader-box" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <img id="sig-leader-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="توقيع رائد النشاط" class="max-h-16 w-auto object-contain mix-blend-multiply transition-transform duration-200" style="transform: scale(1.1);">
+                        <div class="no-print no-print-in-preview pointer-events-auto absolute -top-3 left-0 flex items-center gap-1 bg-black/65 backdrop-blur rounded-lg p-0.5 z-30 shadow">
+                            <button type="button" onclick="zoomLeaderSignature(0.1)" class="w-5 h-5 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs transition" title="تكبير التوقيع">+</button>
+                            <button type="button" onclick="zoomLeaderSignature(-0.1)" class="w-5 h-5 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs transition" title="تصغير التوقيع">-</button>
+                            <button type="button" onclick="clearLeaderSignature()" class="w-5 h-5 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs transition" title="حذف التوقيع">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full relative z-0">
+                    <input
+                        type="text"
+                        id="activity-leader-name"
+                        value="خالد عزب السيد عوض"
+                        placeholder="الاسم..."
+                        class="w-full text-center font-bold text-slate-900 text-[16px] sm:text-[17px] outline-none border-b border-transparent focus:border-[#169994] py-0 bg-transparent tracking-tight"
+                    >
+                </div>
+            </div>
+
+            <!-- الجانب الأيسر: مدير المدرسة -->
+            <div class="relative w-64 flex flex-col items-center text-center mr-auto">
                 <div class="font-bold text-slate-900 text-[16px] sm:text-[17px] tracking-tight leading-none select-none">
                     مدير المدرسة
                 </div>
 
                 <div class="relative w-full h-11 -my-2 flex items-center justify-center group z-10">
                     <input type="file" id="sig-input" accept="image/*" class="hidden" onchange="previewSignature(event)">
-                    
+
                     <label for="sig-input" id="sig-label" class="no-print-in-preview cursor-pointer px-2.5 py-0.5 rounded-full text-[#169994] hover:bg-teal-50 border border-dashed border-[#169994]/50 transition flex items-center gap-1 bg-white/90 shadow-sm">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                         <span class="text-[11px] font-bold">رفع التوقيع</span>
                     </label>
 
                     <div id="sig-box" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <img id="sig-img" src="" alt="توقيع مدير المدرسة" class="max-h-16 w-auto object-contain mix-blend-multiply scale-110">
-                        <button type="button" onclick="clearSignature()" class="no-print no-print-in-preview pointer-events-auto absolute -top-1 left-3 bg-rose-600 hover:bg-rose-700 text-white rounded-full p-1 shadow transition">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        </button>
+                        <img id="sig-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="توقيع مدير المدرسة" class="max-h-16 w-auto object-contain mix-blend-multiply transition-transform duration-200" style="transform: scale(1.1);">
+                        <div class="no-print no-print-in-preview pointer-events-auto absolute -top-3 left-0 flex items-center gap-1 bg-black/65 backdrop-blur rounded-lg p-0.5 z-30 shadow">
+                            <button type="button" onclick="zoomSignature(0.1)" class="w-5 h-5 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs transition" title="تكبير التوقيع">+</button>
+                            <button type="button" onclick="zoomSignature(-0.1)" class="w-5 h-5 bg-white/20 hover:bg-white/40 text-white rounded font-bold flex items-center justify-center text-xs transition" title="تصغير التوقيع">-</button>
+                            <button type="button" onclick="clearSignature()" class="w-5 h-5 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold flex items-center justify-center text-xs transition" title="حذف التوقيع">×</button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="w-full relative z-0">
-                    <input 
-                        type="text" 
-                        id="principal-name" 
-                        value="طلال بن سعد ضويحي العنزي" 
+                    <input
+                        type="text"
+                        id="principal-name"
+                        value="طلال بن سعد ضويحي العنزي"
                         placeholder="اسم مدير المدرسة..."
                         class="w-full text-center font-bold text-slate-900 text-[16px] sm:text-[17px] outline-none border-b border-transparent focus:border-[#169994] py-0 bg-transparent tracking-tight"
                     >
                 </div>
-
             </div>
         </div>
 
-        <!-- 5. التذييل -->
+        <!-- التذييل: الرؤية والرسالة ورمز QR -->
         <footer class="w-full mt-1 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-3">
-            
             <div class="flex-1 flex flex-col gap-1">
                 <div class="bg-[#ef5a24] text-white py-0.5 px-4 rounded-full text-center shadow-sm">
                     <p class="text-[10px] sm:text-[11px] font-bold">
                         <span class="font-black">الرؤية:</span> (تميز - ريادة - إبداع) لمواكبة تحديات القرن الحادي والعشرين
                     </p>
                 </div>
-
                 <div class="bg-[#169994] text-white py-0.5 px-4 rounded-full text-center shadow-sm">
                     <p class="text-[10px] sm:text-[11px] font-bold">
                         <span class="font-black">الرسالة:</span> بتعليم تنافسي تقني نكسب طلابنا مهارات تؤهلهم لبناء وطن طموح قوي منتج
@@ -540,49 +665,874 @@
             </div>
 
             <div class="flex flex-col items-center group relative">
-                <div class="w-14 h-14 border-2 border-[#169994] rounded-xl p-1 bg-white flex items-center justify-center overflow-hidden shadow-sm">
-                    <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://wahatalmarefa.edu.sa" alt="QR Code" class="w-full h-full object-contain">
+                <div id="wrap-qr" class="w-14 h-14 border-2 border-[#169994] rounded-xl p-1 bg-white flex items-center justify-center overflow-hidden shadow-sm relative">
+                    <img id="qr-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="QR Code" class="hidden w-full h-full object-contain">
+                    <label for="qr-input" id="qr-placeholder" class="no-print-in-preview cursor-pointer flex flex-col items-center justify-center text-center text-slate-400 hover:text-[#169994] transition w-full h-full">
+                        <svg class="w-5 h-5 text-[#169994]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </label>
                 </div>
                 <label for="qr-input" class="no-print no-print-in-preview mt-0.5 cursor-pointer text-[9px] font-bold text-[#169994] hover:underline flex items-center gap-0.5">
                     <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                    <span>تغيير QR</span>
+                    <span>رفع QR <span class="text-rose-500">*</span></span>
                 </label>
-                <input type="file" id="qr-input" accept="image/*" class="hidden" onchange="previewImage(event, 'qr-img')">
+                <input type="file" id="qr-input" accept="image/*" class="hidden" onchange="previewLogo(event, 'qr-img', 'qr-placeholder')">
             </div>
-
         </footer>
 
     </main>
 
     <script>
-        // تخزين مقياس الزوم لكل شاهد
+        // ==========================================
+        // المتغيرات العامة والثوابت
+        // ==========================================
+        const STORAGE_KEY = 'wahat_program_report_autosave_v1';
+        const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        let autoSaveTimer = null;
+        let activeField = null;
+        let goalCounter = 3;
+        let isPreviewMode = false;
         const imageScales = { 1: 1, 2: 1, 3: 1, 4: 1 };
+        let signatureScale = 1.1;
+        let leaderSignatureScale = 1.1;
 
-        function zoomImage(index, delta) {
-            imageScales[index] = Math.max(0.5, Math.min(3.0, imageScales[index] + delta));
-            const img = document.getElementById(`img-${index}`);
-            if (img) {
-                img.style.transform = `scale(${imageScales[index]})`;
+        // أسماء ودية للحقول لعرضها في شريط الأدوات عند التحديد
+        const FIELD_LABELS = {
+            'country-input': 'الدولة',
+            'ministry-input': 'الوزارة',
+            'dept-input': 'الإدارة',
+            'region-input': 'المنطقة',
+            'school-name-input': 'اسم المدرسة',
+            'program-name-input': 'اسم البرنامج',
+            'executor-input': 'المنفذ',
+            'target-group-input': 'المستهدفون',
+            'beneficiaries-count-input': 'عدد المستفيدين',
+            'execution-date-input': 'تاريخ التنفيذ',
+            'execution-place-input': 'مكان التنفيذ',
+            'evidence-4-desc': 'وصف الشاهد 4',
+            'activity-leader-title': 'المسمى الوظيفي',
+            'activity-leader-name': 'رائد النشاط',
+            'principal-name': 'مدير المدرسة'
+        };
+
+        // ==========================================
+        // إشعار الحفظ التلقائي
+        // ==========================================
+        let indicatorTimeout = null;
+        function showNotification(message = 'تم الحفظ تلقائياً') {
+            const indicator = document.getElementById('save-indicator');
+            const textEl = document.getElementById('save-indicator-text');
+            if (!indicator || !textEl) return;
+
+            textEl.textContent = message;
+            indicator.classList.remove('hidden');
+            void indicator.offsetWidth; // إجبار إعادة الرسم لتفعيل الانتقال السلس
+            indicator.classList.add('opacity-100');
+
+            clearTimeout(indicatorTimeout);
+            indicatorTimeout = setTimeout(() => {
+                indicator.classList.remove('opacity-100');
+                setTimeout(() => indicator.classList.add('hidden'), 300);
+            }, 1800);
+        }
+
+        // ==========================================
+        // أدوات التحكم بخط الحقل المحدد فقط
+        // ==========================================
+        function getFieldFriendlyName(el) {
+            if (!el) return 'اختر حقلاً';
+            if (el.id && FIELD_LABELS[el.id]) return FIELD_LABELS[el.id];
+            if (el.closest && el.closest('.goal-item')) return 'حقل هدف';
+            return 'حقل محدد';
+        }
+
+        function extractStyleObject(el) {
+            const style = {};
+            if (el.style.fontFamily) style.fontFamily = el.style.fontFamily;
+            if (el.style.fontWeight) style.fontWeight = el.style.fontWeight;
+            if (el.style.fontSize) style.fontSize = el.style.fontSize;
+            return style;
+        }
+
+        function applyStyleObject(el, styleObj) {
+            if (!el || !styleObj) return;
+            if (styleObj.fontFamily) el.style.fontFamily = styleObj.fontFamily;
+            if (styleObj.fontWeight) el.style.fontWeight = styleObj.fontWeight;
+            if (styleObj.fontSize) el.style.fontSize = styleObj.fontSize;
+        }
+
+        function updateToolbarForActiveField() {
+            const badge = document.getElementById('active-field-badge');
+            const fontSelect = document.getElementById('font-family-select');
+            const boldBtn = document.getElementById('btn-font-bold');
+            const sizeDisplay = document.getElementById('font-size-display');
+
+            if (!activeField || !document.body.contains(activeField)) {
+                if (badge) badge.textContent = 'اختر حقلاً';
+                if (sizeDisplay) sizeDisplay.textContent = '--';
+                if (boldBtn) {
+                    boldBtn.classList.remove('bg-[#169994]', 'text-white', 'border-[#169994]');
+                    boldBtn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+                }
+                return;
+            }
+
+            const computed = window.getComputedStyle(activeField);
+
+            if (badge) {
+                badge.textContent = getFieldFriendlyName(activeField);
+            }
+
+            // تحديث قائمة نوع الخط
+            if (fontSelect) {
+                const currentFamily = (activeField.style.fontFamily || computed.fontFamily || 'Cairo').replace(/['"]/g, '');
+                if (currentFamily.includes('Tajawal')) {
+                    fontSelect.value = 'Tajawal';
+                } else if (currentFamily.includes('Almarai')) {
+                    fontSelect.value = 'Almarai';
+                } else {
+                    fontSelect.value = 'Cairo';
+                }
+            }
+
+            // تحديث زر الخط العريض
+            if (boldBtn) {
+                const weightNum = parseInt(activeField.style.fontWeight || computed.fontWeight, 10) || 400;
+                const isBold = weightNum >= 600;
+                if (isBold) {
+                    boldBtn.classList.add('bg-[#169994]', 'text-white', 'border-[#169994]');
+                    boldBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+                } else {
+                    boldBtn.classList.remove('bg-[#169994]', 'text-white', 'border-[#169994]');
+                    boldBtn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+                }
+            }
+
+            // تحديث عرض حجم الخط بالبكسل
+            if (sizeDisplay) {
+                const currentSize = Math.round(parseFloat(activeField.style.fontSize || computed.fontSize) || 14);
+                sizeDisplay.textContent = `${currentSize}px`;
             }
         }
 
-        let isPreviewMode = false;
+        function setActiveField(el) {
+            activeField = el;
+            updateToolbarForActiveField();
+        }
+
+        function changeSelectedFieldFontFamily(fontName) {
+            if (!activeField) {
+                showNotification('انقر داخل أي حقل أولاً لتغيير خطه');
+                return;
+            }
+            activeField.style.fontFamily = `'${fontName}', sans-serif`;
+            updateToolbarForActiveField();
+            activeField.focus();
+            scheduleAutoSave();
+        }
+
+        function toggleSelectedFieldBold() {
+            if (!activeField) {
+                showNotification('انقر داخل أي حقل أولاً لتغيير سمك خطه');
+                return;
+            }
+            const computed = window.getComputedStyle(activeField);
+            const currentWeight = parseInt(activeField.style.fontWeight || computed.fontWeight, 10) || 400;
+            activeField.style.fontWeight = currentWeight >= 600 ? '400' : '700';
+            updateToolbarForActiveField();
+            activeField.focus();
+            scheduleAutoSave();
+        }
+
+        function changeSelectedFieldFontSize(delta) {
+            if (!activeField) {
+                showNotification('انقر داخل أي حقل أولاً لتغيير حجم خطه');
+                return;
+            }
+            const computed = window.getComputedStyle(activeField);
+            const currentSize = Math.round(parseFloat(activeField.style.fontSize || computed.fontSize) || 14);
+            const newSize = Math.max(8, Math.min(36, currentSize + delta));
+            activeField.style.fontSize = `${newSize}px`;
+            updateToolbarForActiveField();
+            activeField.focus();
+            scheduleAutoSave();
+        }
+
+        // ==========================================
+        // إدارة الأهداف (إضافة وحذف ومساعد الأهداف)
+        // ==========================================
+        function createGoalElement(text = '', styleObj = null) {
+            goalCounter++;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-1 w-full goal-item group relative';
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'no-print no-print-in-preview text-rose-500 hover:bg-rose-100 rounded p-1 transition-all mt-0.5 opacity-60 group-hover:opacity-100 shrink-0';
+            deleteBtn.title = 'حذف الهدف';
+            deleteBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>';
+            deleteBtn.onclick = function() {
+                removeGoalItem(deleteBtn);
+            };
+
+            const textarea = document.createElement('textarea');
+            textarea.id = `goal-dyn-${goalCounter}`;
+            textarea.rows = 2;
+            textarea.className = 'w-full text-right font-bold text-slate-800 text-[11.5px] sm:text-[12.5px] leading-snug outline-none bg-transparent focus:bg-teal-50/50 rounded p-0.5 resize-none no-scrollbar';
+            textarea.placeholder = 'اكتب الهدف هنا...';
+            textarea.value = text;
+
+            if (styleObj) {
+                applyStyleObject(textarea, styleObj);
+            }
+
+            wrapper.appendChild(deleteBtn);
+            wrapper.appendChild(textarea);
+            return { wrapper, textarea };
+        }
+
+        function addNewGoal(text = '', shouldFocus = true) {
+            const container = document.getElementById('goals-container');
+            if (!container) return;
+            const { wrapper, textarea } = createGoalElement(text);
+            container.appendChild(wrapper);
+            if (shouldFocus) {
+                textarea.focus();
+                setActiveField(textarea);
+            }
+            scheduleAutoSave();
+        }
+
+        function removeGoalItem(btn) {
+            const item = btn.closest('.goal-item');
+            if (!item) return;
+            const textarea = item.querySelector('textarea');
+            if (activeField === textarea) {
+                activeField = null;
+                updateToolbarForActiveField();
+            }
+            item.remove();
+            scheduleAutoSave();
+        }
+
+        function fillGoals(type) {
+            const select = document.getElementById('goal-helper-select');
+            if (!type) return;
+
+            const goalsData = {
+                national: [
+                    'تعزيز قيم الانتماء الوطني والولاء للقيادة الرشيدة في نفوس الطلاب.',
+                    'إبراز الدور التاريخي لتوحيد المملكة وتطوير مهارات الطلاب والمعارف الوطنية.',
+                    'تنمية المشاركة الطلابية في المناسبات الوطنية والاحتفاء بالوطن.'
+                ],
+                scientific: [
+                    'رفع المستوى التحصيلي والعلمي للطلاب من خلال برامج داعمة.',
+                    'تنمية مهارات البحث العلمي والابتكار وتشجيع الإبداع الفكري.',
+                    'تشجيع الطلاب على المشاركة الفاعلة في المسابقات العلمية المحلية والدولية.'
+                ],
+                behavioral: [
+                    'تعزيز القيم الإسلامية والأخلاق الحميدة داخل البيئة المدرسية.',
+                    'تنمية الانضباط المدرسي وتعديل السلوك نحو الإيجابية.',
+                    'تطوير المهارات الاجتماعية والتواصل الفعال بين الطلاب والمجتمع.'
+                ],
+                activities: [
+                    'اكتشاف المواهب الطلابية ورعايتها في بيئة تربوية محفزة.',
+                    'استثمار أوقات الفراغ بما يعود بالنفع على الطالب والمجتمع.',
+                    'تعزيز روح التنافس الشريف والعمل بروح الفريق الواحد.'
+                ]
+            };
+
+            const container = document.getElementById('goals-container');
+            if (container && goalsData[type]) {
+                container.innerHTML = '';
+                goalsData[type].forEach(goalText => {
+                    const { wrapper } = createGoalElement(goalText);
+                    container.appendChild(wrapper);
+                });
+                scheduleAutoSave();
+            }
+
+            if (select) select.value = '';
+        }
+
+        // ==========================================
+        // نظام الحفظ التلقائي والاسترجاع (LocalStorage)
+        // ==========================================
+        function collectReportData(includeEvidences = true) {
+            const fields = {};
+            const fieldStyles = {};
+
+            // جمع الحقول النصية الأساسية وتنسيقاتها
+            document.querySelectorAll('#printable-report input[type="text"]').forEach(input => {
+                if (!input.id) return;
+                fields[input.id] = input.value;
+                const styleObj = extractStyleObject(input);
+                if (Object.keys(styleObj).length > 0) {
+                    fieldStyles[input.id] = styleObj;
+                }
+            });
+
+            // جمع الأهداف الديناميكية وتنسيقاتها
+            const goals = [];
+            document.querySelectorAll('#goals-container .goal-item textarea').forEach(ta => {
+                goals.push({
+                    text: ta.value,
+                    style: extractStyleObject(ta)
+                });
+            });
+
+            // جمع الشعارات ورمز QR
+            const logos = {};
+            const logoIds = {
+                accreditation: 'logo-accreditation-img',
+                ministry: 'logo-ministry-img',
+                company: 'logo-company-img',
+                qr: 'qr-img'
+            };
+            Object.keys(logoIds).forEach(key => {
+                const img = document.getElementById(logoIds[key]);
+                if (img && !img.classList.contains('hidden') && img.src && img.src !== BLANK_IMG) {
+                    logos[key] = img.src;
+                }
+            });
+
+            // جمع توقيع مدير المدرسة
+            let signature = null;
+            const sigImg = document.getElementById('sig-img');
+            const sigBox = document.getElementById('sig-box');
+            if (sigImg && sigBox && !sigBox.classList.contains('hidden') && sigImg.src && sigImg.src !== BLANK_IMG) {
+                signature = sigImg.src;
+            }
+
+            // جمع توقيع رائد النشاط
+            let leaderSignature = null;
+            const sigLeaderImg = document.getElementById('sig-leader-img');
+            const sigLeaderBox = document.getElementById('sig-leader-box');
+            if (sigLeaderImg && sigLeaderBox && !sigLeaderBox.classList.contains('hidden') && sigLeaderImg.src && sigLeaderImg.src !== BLANK_IMG) {
+                leaderSignature = sigLeaderImg.src;
+            }
+
+            // جمع صور الشواهد ونسب التكبير
+            const evidences = {};
+            if (includeEvidences) {
+                for (let i = 1; i <= 4; i++) {
+                    const img = document.getElementById(`img-${i}`);
+                    const box = document.getElementById(`box-${i}`);
+                    if (img && box && !box.classList.contains('hidden') && img.src && img.src !== BLANK_IMG) {
+                        evidences[i] = {
+                            src: img.src,
+                            scale: imageScales[i] || 1
+                        };
+                    }
+                }
+            }
+
+            return {
+                fields,
+                fieldStyles,
+                goals,
+                logos,
+                signature,
+                signatureScale,
+                leaderSignature,
+                leaderSignatureScale,
+                evidences,
+                updatedAt: Date.now()
+            };
+        }
+
+        function saveToLocalStorage(showToast = false) {
+            try {
+                const data = collectReportData(true);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                if (showToast) showNotification('تم الحفظ تلقائياً');
+            } catch (e) {
+                // في حال امتلاء مساحة التخزين بسبب حجم صور الشواهد، نحفظ البيانات والشعارات والتوقيع بدون صور الشواهد
+                try {
+                    const lightData = collectReportData(false);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(lightData));
+                    if (showToast) showNotification('تم حفظ النصوص والشعارات والتوقيع (مساحة الصور ممتلئة)');
+                } catch (err) {
+                    console.error('LocalStorage save failed:', err);
+                }
+            }
+        }
+
+        function scheduleAutoSave() {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                saveToLocalStorage(true);
+            }, 600);
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return;
+
+                // استرجاع الحقول النصية وتنسيقاتها
+                if (data.fields) {
+                    Object.keys(data.fields).forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = data.fields[id];
+                    });
+                }
+                if (data.fieldStyles) {
+                    Object.keys(data.fieldStyles).forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) applyStyleObject(el, data.fieldStyles[id]);
+                    });
+                }
+
+                // استرجاع الأهداف الديناميكية
+                if (Array.isArray(data.goals)) {
+                    const container = document.getElementById('goals-container');
+                    if (container) {
+                        container.innerHTML = '';
+                        data.goals.forEach(item => {
+                            const text = typeof item === 'string' ? item : (item.text || '');
+                            const style = typeof item === 'object' ? item.style : null;
+                            const { wrapper } = createGoalElement(text, style);
+                            container.appendChild(wrapper);
+                        });
+                    }
+                }
+
+                // استرجاع الشعارات ورمز QR
+                if (data.logos) {
+                    const logoMap = {
+                        accreditation: ['logo-accreditation-img', 'logo-accreditation-placeholder'],
+                        ministry: ['logo-ministry-img', 'logo-ministry-placeholder'],
+                        company: ['logo-company-img', 'logo-company-placeholder'],
+                        qr: ['qr-img', 'qr-placeholder']
+                    };
+                    Object.keys(logoMap).forEach(key => {
+                        if (data.logos[key]) {
+                            const img = document.getElementById(logoMap[key][0]);
+                            const placeholder = document.getElementById(logoMap[key][1]);
+                            if (img && placeholder) {
+                                img.src = data.logos[key];
+                                img.classList.remove('hidden');
+                                placeholder.classList.add('hidden');
+                            }
+                        }
+                    });
+                }
+
+                // استرجاع توقيع مدير المدرسة
+                if (data.signature) {
+                    const img = document.getElementById('sig-img');
+                    const box = document.getElementById('sig-box');
+                    const label = document.getElementById('sig-label');
+                    if (img && box && label) {
+                        signatureScale = typeof data.signatureScale === 'number' ? data.signatureScale : 1.1;
+                        img.src = data.signature;
+                        img.style.transform = `scale(${signatureScale})`;
+                        box.classList.remove('hidden');
+                        label.classList.add('hidden');
+                    }
+                }
+
+                // استرجاع توقيع رائد النشاط
+                if (data.leaderSignature) {
+                    const img = document.getElementById('sig-leader-img');
+                    const box = document.getElementById('sig-leader-box');
+                    const label = document.getElementById('sig-leader-label');
+                    if (img && box && label) {
+                        leaderSignatureScale = typeof data.leaderSignatureScale === 'number' ? data.leaderSignatureScale : 1.1;
+                        img.src = data.leaderSignature;
+                        img.style.transform = `scale(${leaderSignatureScale})`;
+                        box.classList.remove('hidden');
+                        label.classList.add('hidden');
+                    }
+                }
+
+                // استرجاع صور الشواهد ونسب التكبير
+                if (data.evidences) {
+                    for (let i = 1; i <= 4; i++) {
+                        const ev = data.evidences[i];
+                        if (ev && ev.src) {
+                            const img = document.getElementById(`img-${i}`);
+                            const box = document.getElementById(`box-${i}`);
+                            const label = document.getElementById(`label-${i}`);
+                            if (img && box && label) {
+                                imageScales[i] = typeof ev.scale === 'number' ? ev.scale : 1;
+                                img.src = ev.src;
+                                img.style.transform = `scale(${imageScales[i]})`;
+                                box.classList.remove('hidden');
+                                label.classList.add('hidden');
+                            }
+                        }
+                    }
+                }
+                updateLeaderSectionVisibility();
+                updateEvidenceDescVisibility();
+            } catch (e) {
+                console.error('LocalStorage load failed:', e);
+            }
+        }
+
+        // ==========================================
+        // التحكم بالصور والتكبير والتصغير
+        // ==========================================
+        function compressImage(file, callback) {
+            if (!file || !file.type.match(/image.*/)) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const MAX_WIDTH = 1200;
+                    const MAX_HEIGHT = 1200;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height = Math.round((height * MAX_WIDTH) / width);
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width = Math.round((width * MAX_HEIGHT) / height);
+                            height = MAX_HEIGHT;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    let compressedDataUrl;
+                    try {
+                        compressedDataUrl = canvas.toDataURL('image/webp', 0.8);
+                    } catch (err) {
+                        compressedDataUrl = canvas.toDataURL('image/png');
+                    }
+                    callback(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewLogo(event, imgId, placeholderId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, function(compressedDataUrl) {
+                const img = document.getElementById(imgId);
+                const placeholder = document.getElementById(placeholderId);
+                if (img) {
+                    img.src = compressedDataUrl;
+                    img.classList.remove('hidden');
+                    const wrap = img.closest('[id^="wrap-"]');
+                    if (wrap) wrap.classList.remove('validation-error');
+                }
+                if (placeholder) {
+                    placeholder.classList.add('hidden');
+                }
+                saveToLocalStorage(true);
+            });
+        }
+
+        function previewEvidence(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, function(compressedDataUrl) {
+                const img = document.getElementById(`img-${index}`);
+                const box = document.getElementById(`box-${index}`);
+                const label = document.getElementById(`label-${index}`);
+                const wrap = document.getElementById(`wrap-evidence-${index}`);
+                imageScales[index] = 1;
+                img.style.transform = 'scale(1)';
+                img.src = compressedDataUrl;
+                box.classList.remove('hidden');
+                label.classList.add('hidden');
+                if (wrap) wrap.classList.remove('validation-error');
+                saveToLocalStorage(true);
+            });
+        }
+
+        function previewEvidence(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, function(compressedDataUrl) {
+                const img = document.getElementById(`img-${index}`);
+                const box = document.getElementById(`box-${index}`);
+                const label = document.getElementById(`label-${index}`);
+                imageScales[index] = 1;
+                img.style.transform = 'scale(1)';
+                img.src = compressedDataUrl;
+                box.classList.remove('hidden');
+                label.classList.add('hidden');
+                saveToLocalStorage(true);
+            });
+        }
+
+        function clearEvidence(index, shouldSave = true) {
+            const input = document.getElementById(`evidence-${index}`);
+            const img = document.getElementById(`img-${index}`);
+            const box = document.getElementById(`box-${index}`);
+            const label = document.getElementById(`label-${index}`);
+            if (input) input.value = '';
+            if (img) {
+                img.src = BLANK_IMG;
+                img.style.transform = 'scale(1)';
+            }
+            imageScales[index] = 1;
+            if (box) box.classList.add('hidden');
+            if (label) label.classList.remove('hidden');
+            if (shouldSave) saveToLocalStorage(true);
+        }
+
+        // تكبير وتصغير صور الشواهد
+        function zoomImage(index, delta) {
+            imageScales[index] = Math.max(0.5, Math.min(3.0, +(imageScales[index] + delta).toFixed(2)));
+            const img = document.getElementById(`img-${index}`);
+            if (img) img.style.transform = `scale(${imageScales[index]})`;
+            scheduleAutoSave();
+        }
+
+        // تكبير وتصغير صورة توقيع مدير المدرسة
+        function zoomSignature(delta) {
+            signatureScale = Math.max(0.4, Math.min(3.0, +(signatureScale + delta).toFixed(2)));
+            const img = document.getElementById('sig-img');
+            if (img) img.style.transform = `scale(${signatureScale})`;
+            scheduleAutoSave();
+        }
+
+        function previewSignature(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, function(compressedDataUrl) {
+                const img = document.getElementById('sig-img');
+                const box = document.getElementById('sig-box');
+                const label = document.getElementById('sig-label');
+                signatureScale = 1.1;
+                img.style.transform = `scale(${signatureScale})`;
+                img.src = compressedDataUrl;
+                box.classList.remove('hidden');
+                label.classList.add('hidden');
+                saveToLocalStorage(true);
+            });
+        }
+
+        function clearSignature(shouldSave = true) {
+            const input = document.getElementById('sig-input');
+            const img = document.getElementById('sig-img');
+            const box = document.getElementById('sig-box');
+            const label = document.getElementById('sig-label');
+            if (input) input.value = '';
+            if (img) {
+                img.src = BLANK_IMG;
+                img.style.transform = 'scale(1.1)';
+            }
+            signatureScale = 1.1;
+            if (box) box.classList.add('hidden');
+            if (label) label.classList.remove('hidden');
+            if (shouldSave) saveToLocalStorage(true);
+        }
+
+        // تكبير وتصغير صورة توقيع رائد النشاط
+        function zoomLeaderSignature(delta) {
+            leaderSignatureScale = Math.max(0.4, Math.min(3.0, +(leaderSignatureScale + delta).toFixed(2)));
+            const img = document.getElementById('sig-leader-img');
+            if (img) img.style.transform = `scale(${leaderSignatureScale})`;
+            scheduleAutoSave();
+        }
+
+        function previewLeaderSignature(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, function(compressedDataUrl) {
+                const img = document.getElementById('sig-leader-img');
+                const box = document.getElementById('sig-leader-box');
+                const label = document.getElementById('sig-leader-label');
+                leaderSignatureScale = 1.1;
+                img.style.transform = `scale(${leaderSignatureScale})`;
+                img.src = compressedDataUrl;
+                box.classList.remove('hidden');
+                label.classList.add('hidden');
+                saveToLocalStorage(true);
+            });
+        }
+
+        function clearLeaderSignature(shouldSave = true) {
+            const input = document.getElementById('sig-leader-input');
+            const img = document.getElementById('sig-leader-img');
+            const box = document.getElementById('sig-leader-box');
+            const label = document.getElementById('sig-leader-label');
+            if (input) input.value = '';
+            if (img) {
+                img.src = BLANK_IMG;
+                img.style.transform = 'scale(1.1)';
+            }
+            leaderSignatureScale = 1.1;
+            if (box) box.classList.add('hidden');
+            if (label) label.classList.remove('hidden');
+            if (shouldSave) saveToLocalStorage(true);
+        }
+
+        // ==========================================
+        // التحقق من الحقول الإلزامية
+        // ==========================================
+        function clearValidationHighlights() {
+            document.querySelectorAll('.validation-error').forEach(el => {
+                el.classList.remove('validation-error');
+            });
+        }
+
+        function isImageUploaded(imgId, boxId = null) {
+            const img = document.getElementById(imgId);
+            if (!img || !img.src || img.src === BLANK_IMG) return false;
+            if (boxId) {
+                const box = document.getElementById(boxId);
+                return box && !box.classList.contains('hidden');
+            }
+            return !img.classList.contains('hidden');
+        }
+
+        function validateRequiredFields() {
+            clearValidationHighlights();
+            const missing = [];
+            let firstInvalidEl = null;
+
+            const markInvalid = (label, targetEl) => {
+                missing.push(label);
+                if (targetEl) {
+                    targetEl.classList.add('validation-error');
+                    if (!firstInvalidEl) firstInvalidEl = targetEl;
+                }
+            };
+
+            // 1. الشعارات ورمز QR
+            const requiredImages = [
+                { label: 'رفع ختم الاعتماد', imgId: 'logo-accreditation-img', wrapId: 'wrap-logo-accreditation' },
+                { label: 'رفع شعار الوزارة', imgId: 'logo-ministry-img', wrapId: 'wrap-logo-ministry' },
+                { label: 'رفع لوجو الشركة', imgId: 'logo-company-img', wrapId: 'wrap-logo-company' },
+                { label: 'رفع رمز QR', imgId: 'qr-img', wrapId: 'wrap-qr' }
+            ];
+            requiredImages.forEach(item => {
+                if (!isImageUploaded(item.imgId)) {
+                    markInvalid(item.label, document.getElementById(item.wrapId));
+                }
+            });
+
+            // 2. اسم البرنامج
+            const programInput = document.getElementById('program-name-input');
+            if (!programInput || programInput.value.trim() === '') {
+                markInvalid('اسم البرنامج', document.getElementById('wrap-program-name'));
+            }
+
+            // 3. الحقول النصية الأساسية
+            const requiredTextFields = [
+                { label: 'المنفذ', id: 'executor-input' },
+                { label: 'مكان التنفيذ', id: 'execution-place-input' },
+                { label: 'المستهدفون', id: 'target-group-input' },
+                { label: 'عدد المستفيدين', id: 'beneficiaries-count-input' },
+                { label: 'تاريخ التنفيذ', id: 'execution-date-input' }
+            ];
+            requiredTextFields.forEach(field => {
+                const input = document.getElementById(field.id);
+                if (!input || input.value.trim() === '') {
+                    const box = input ? input.closest('.custom-field-box') : null;
+                    markInvalid(field.label, box || input);
+                }
+            });
+
+            // 4. الأهداف (وجود هدف واحد مكتوب على الأقل)
+            const goalInputs = document.querySelectorAll('#goals-container .goal-item textarea');
+            const hasGoal = Array.from(goalInputs).some(ta => ta.value.trim() !== '');
+            if (!hasGoal) {
+                markInvalid('الأهداف (يرجى كتابة هدف واحد على الأقل)', document.getElementById('wrap-goals'));
+            }
+
+            // 5. الشواهد الأربعة
+            for (let i = 1; i <= 4; i++) {
+                if (!isImageUploaded(`img-${i}`, `box-${i}`)) {
+                    markInvalid(`صورة الشاهد (${i})`, document.getElementById(`wrap-evidence-${i}`));
+                }
+            }
+
+            if (missing.length > 0) {
+                const listEl = document.getElementById('validation-missing-list');
+                if (listEl) {
+                    listEl.innerHTML = missing.map(item => `<li class="flex items-center gap-1.5"><span class="text-rose-500">•</span><span>${item}</span></li>`).join('');
+                }
+                const modal = document.getElementById('validation-modal');
+                if (modal) modal.classList.remove('hidden');
+                if (firstInvalidEl) {
+                    firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return false;
+            }
+
+            return true;
+        }
+
+        function closeValidationModal() {
+            const modal = document.getElementById('validation-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // ==========================================
+        // المعاينة والطباعة والتفريغ
+        // ==========================================
+        function updateLeaderSectionVisibility() {
+            const section = document.getElementById('activity-leader-section');
+            const titleInput = document.getElementById('activity-leader-title');
+            const nameInput = document.getElementById('activity-leader-name');
+            if (!section || !titleInput || !nameInput) return;
+
+            const isTitleEmpty = titleInput.value.trim() === '';
+            const isNameEmpty = nameInput.value.trim() === '';
+
+            if (isTitleEmpty || isNameEmpty) {
+                section.classList.add('hide-in-preview-print');
+            } else {
+                section.classList.remove('hide-in-preview-print');
+            }
+        }
+
+        function updateEvidenceDescVisibility() {
+            const descInput = document.getElementById('evidence-4-desc');
+            const box4 = document.getElementById('box-4');
+            if (!descInput) return;
+
+            const isEmpty = descInput.value.trim() === '';
+            if (isEmpty) {
+                descInput.classList.add('hide-in-preview-print');
+                if (box4) box4.classList.add('evidence-box-no-desc');
+            } else {
+                descInput.classList.remove('hide-in-preview-print');
+                if (box4) box4.classList.remove('evidence-box-no-desc');
+            }
+        }
+
         function togglePreviewMode() {
+            if (!isPreviewMode && !validateRequiredFields()) {
+                return;
+            }
+            updateLeaderSectionVisibility();
+            updateEvidenceDescVisibility();
             isPreviewMode = !isPreviewMode;
             const body = document.body;
             const btnText = document.getElementById('preview-btn-text');
 
             if (isPreviewMode) {
                 body.classList.add('in-preview-mode');
-                btnText.textContent = 'العودة لوضع التعديل';
+                if (btnText) btnText.textContent = 'العودة لوضع التعديل';
             } else {
                 body.classList.remove('in-preview-mode');
-                btnText.textContent = 'معاينة التقرير (إخفاء أزرار الرفع)';
+                if (btnText) btnText.textContent = 'معاينة التقرير';
             }
         }
 
-        // مزامنة قيم المدخلات لضمان ظهورها بالكامل عند الطباعة العادية أو التصدير
         function syncInputValues() {
+            updateLeaderSectionVisibility();
+            updateEvidenceDescVisibility();
             document.querySelectorAll('#printable-report input[type="text"], #printable-report textarea').forEach(el => {
                 el.setAttribute('value', el.value);
                 if (el.tagName.toLowerCase() === 'textarea') {
@@ -590,10 +1540,12 @@
                 }
             });
         }
-
         window.addEventListener('beforeprint', syncInputValues);
 
         function handlePrint() {
+            if (!validateRequiredFields()) {
+                return;
+            }
             syncInputValues();
             try {
                 window.focus();
@@ -607,23 +1559,23 @@
                         <head>
                             <title>استمارة توثيق برنامج - مدارس واحة المعرفة</title>
                             <script src="https://cdn.tailwindcss.com"><\/script>
-                            <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+                            <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
                             <style>
                                 * { font-family: 'Cairo', sans-serif; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
                                 @page { size: A4 portrait; margin: 0; }
                                 html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; background: #fff; overflow: hidden; }
                                 .report-page { width: 210mm !important; height: 297mm !important; max-height: 297mm !important; padding: 8mm 10mm 6mm 10mm !important; margin: 0 auto !important; box-shadow: none !important; page-break-after: avoid !important; }
-                                .no-print, .no-print-in-preview, .program-label-text { display: none !important; }
-                                input, textarea { border: none !important; background: transparent !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+                                .no-print, .no-print-in-preview, .program-label-text, .hide-in-preview-print { display: none !important; }
+                                .evidence-box-no-desc { padding-bottom: 0.25rem !important; }
+                                input::placeholder, textarea::placeholder { color: transparent !important; }
+                                input, textarea { border: none !important; background: transparent !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; resize: none !important; }
                                 #program-name-input { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
                             </style>
                         </head>
                         <body class="p-0 m-0 flex justify-center">
                             ${printContent}
                             <script>
-                                window.onload = function() {
-                                    setTimeout(() => { window.print(); window.close(); }, 500);
-                                };
+                                window.onload = function() { setTimeout(() => { window.print(); window.close(); }, 500); };
                             <\/script>
                         </body>
                         </html>
@@ -633,106 +1585,173 @@
             }
         }
 
-        function previewLogo(event, imgId, placeholderId) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = document.getElementById(imgId);
-                const placeholder = document.getElementById(placeholderId);
-                if (img) { img.src = e.target.result; img.classList.remove('hidden'); }
-                if (placeholder) { placeholder.classList.add('hidden'); }
-            };
-            reader.readAsDataURL(file);
+        function showConfirmModal() {
+            document.getElementById('confirm-modal').classList.remove('hidden');
         }
 
-        function previewImage(event, imgElementId) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById(imgElementId).src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
         }
 
-        function previewEvidence(event, index) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = document.getElementById(`img-${index}`);
-                const box = document.getElementById(`box-${index}`);
-                const label = document.getElementById(`label-${index}`);
+        function executeResetForm() {
+            closeConfirmModal();
 
-                imageScales[index] = 1;
-                img.style.transform = 'scale(1)';
-                img.src = e.target.result;
-                box.classList.remove('hidden');
-                label.classList.add('hidden');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function clearEvidence(index) {
-            const input = document.getElementById(`evidence-${index}`);
-            const img = document.getElementById(`img-${index}`);
-            const box = document.getElementById(`box-${index}`);
-            const label = document.getElementById(`label-${index}`);
-
-            input.value = '';
-            img.src = '';
-            imageScales[index] = 1;
-            box.classList.add('hidden');
-            label.classList.remove('hidden');
-        }
-
-        function previewSignature(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = document.getElementById('sig-img');
-                const box = document.getElementById('sig-box');
-                const label = document.getElementById('sig-label');
-
-                img.src = e.target.result;
-                box.classList.remove('hidden');
-                label.classList.add('hidden');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function clearSignature() {
-            const input = document.getElementById('sig-input');
-            const img = document.getElementById('sig-img');
-            const box = document.getElementById('sig-box');
-            const label = document.getElementById('sig-label');
-
-            input.value = '';
-            img.src = '';
-            box.classList.add('hidden');
-            label.classList.remove('hidden');
-        }
-
-        function resetForm() {
-            document.querySelectorAll('#printable-report input[type="text"], #printable-report textarea').forEach(input => {
+            // تفريغ النصوص وإزالة التنسيقات المخصصة
+            document.querySelectorAll('#printable-report input[type="text"]').forEach(input => {
                 input.value = '';
+                input.style.fontFamily = '';
+                input.style.fontWeight = '';
+                input.style.fontSize = '';
             });
-            for (let i = 1; i <= 4; i++) {
-                clearEvidence(i);
+
+            // إعادة الأهداف لهدف واحد فارغ
+            const goalsContainer = document.getElementById('goals-container');
+            if (goalsContainer) {
+                goalsContainer.innerHTML = '';
+                const { wrapper } = createGoalElement('');
+                goalsContainer.appendChild(wrapper);
             }
-            clearSignature();
-            
-            ['accreditation', 'ministry', 'company'].forEach(key => {
-                const img = document.getElementById(`logo-${key}-img`);
-                const placeholder = document.getElementById(`logo-${key}-placeholder`);
-                const input = document.getElementById(`logo-${key}-input`);
-                if (img) { img.src = ''; img.classList.add('hidden'); }
-                if (placeholder) { placeholder.classList.remove('hidden'); }
-                if (input) { input.value = ''; }
+
+            // تفريغ الشواهد والتوقيع والشعارات
+            for (let i = 1; i <= 4; i++) {
+                clearEvidence(i, false);
+            }
+            clearSignature(false);
+            clearLeaderSignature(false);
+            ['accreditation', 'ministry', 'company', 'qr'].forEach(key => {
+                const img = document.getElementById(key === 'qr' ? 'qr-img' : `logo-${key}-img`);
+                const placeholder = document.getElementById(key === 'qr' ? 'qr-placeholder' : `logo-${key}-placeholder`);
+                const input = document.getElementById(key === 'qr' ? 'qr-input' : `logo-${key}-input`);
+                if (img) {
+                    img.src = BLANK_IMG;
+                    img.classList.add('hidden');
+                }
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (input) input.value = '';
+            });
+
+            activeField = null;
+            updateToolbarForActiveField();
+            updateLeaderSectionVisibility();
+            updateEvidenceDescVisibility();
+            clearValidationHighlights();
+
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+
+            showNotification('تم تفريغ جميع الحقول');
+        }
+
+        // ==========================================
+        // ميزة السحب والإفلات (Drag and Drop)
+        // ==========================================
+        function setupDragAndDrop() {
+            for (let i = 1; i <= 4; i++) {
+                const input = document.getElementById(`evidence-${i}`);
+                if (!input) continue;
+                const container = input.parentElement;
+
+                container.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    container.classList.add('border-teal-500', 'bg-teal-100/50');
+                });
+
+                container.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    container.classList.remove('border-teal-500', 'bg-teal-100/50');
+                });
+
+                container.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    container.classList.remove('border-teal-500', 'bg-teal-100/50');
+                    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                        input.files = e.dataTransfer.files;
+                        previewEvidence({ target: input }, i);
+                    }
+                });
+            }
+
+            const extraConfigs = [
+                { id: 'logo-accreditation', imgId: 'logo-accreditation-img', placeholderId: 'logo-accreditation-placeholder' },
+                { id: 'logo-ministry', imgId: 'logo-ministry-img', placeholderId: 'logo-ministry-placeholder' },
+                { id: 'logo-company', imgId: 'logo-company-img', placeholderId: 'logo-company-placeholder' },
+                { id: 'qr', imgId: 'qr-img', placeholderId: 'qr-placeholder' },
+                { id: 'sig', imgId: 'sig-img', placeholderId: 'sig-label', isSig: true },
+                { id: 'sig-leader', imgId: 'sig-leader-img', placeholderId: 'sig-leader-label', isLeaderSig: true }
+            ];
+
+            extraConfigs.forEach(config => {
+                const input = document.getElementById(`${config.id}-input`);
+                if (!input) return;
+                const container = input.parentElement;
+
+                container.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    container.classList.add('opacity-70', 'scale-105');
+                });
+
+                container.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    container.classList.remove('opacity-70', 'scale-105');
+                });
+
+                container.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    container.classList.remove('opacity-70', 'scale-105');
+                    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                        input.files = e.dataTransfer.files;
+                        if (config.isSig) {
+                            previewSignature({ target: input });
+                        } else if (config.isLeaderSig) {
+                            previewLeaderSignature({ target: input });
+                        } else {
+                            previewLogo({ target: input }, config.imgId, config.placeholderId);
+                        }
+                    }
+                });
             });
         }
+
+        // ==========================================
+        // التهيئة عند تحميل الصفحة
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            updateLeaderSectionVisibility();
+            updateEvidenceDescVisibility();
+            setupDragAndDrop();
+
+            const reportEl = document.getElementById('printable-report');
+            if (reportEl) {
+                // تتبع الحقل المحدد لتحديث شريط أدوات الخط
+                reportEl.addEventListener('focusin', (e) => {
+                    const target = e.target;
+                    if (target && (target.matches('input[type="text"]') || target.matches('textarea'))) {
+                        setActiveField(target);
+                    }
+                });
+
+                // تفعيل الحفظ التلقائي عند الكتابة في أي حقل
+                reportEl.addEventListener('input', (e) => {
+                    const target = e.target;
+                    if (target && (target.matches('input[type="text"]') || target.matches('textarea'))) {
+                        // إزالة تنبيه الخطأ فور بدء الكتابة في الحقل
+                        if (target.value.trim() !== '') {
+                            const box = target.closest('.custom-field-box') || target.closest('#wrap-program-name');
+                            if (box) box.classList.remove('validation-error');
+                        }
+                        if (target.id === 'activity-leader-title' || target.id === 'activity-leader-name') {
+                            updateLeaderSectionVisibility();
+                        }
+                        if (target.id === 'evidence-4-desc') {
+                            updateEvidenceDescVisibility();
+                        }
+                        scheduleAutoSave();
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>
